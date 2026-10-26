@@ -1,6 +1,5 @@
-import { MAX_RESULTS } from '../constants';
 import type { Provider, SearchResult } from '../types';
-import { MissingCredentialsError } from './errors';
+import { HttpError, MissingCredentialsError } from './errors';
 import { isRecord, num, records, str, strings, yearOf } from './guards';
 import { getJson } from './http';
 import { cleanQuery, credentialRefused, finalize, imageUrl, joinNames, uniqueNames } from './results';
@@ -8,26 +7,68 @@ import { cleanQuery, credentialRefused, finalize, imageUrl, joinNames, uniqueNam
 /**
  * Books from Google Books: editions (Brazilian ones included), page count and
  * cover. Needs an API key: keyless calls get "429, quota 0".
+ *
+ * The query is plain words (the API matches all of them anywhere in the
+ * volume). Field keywords are not used: a query made only of "intitle:"/"isbn:"
+ * terms answers totalItems 0 (seen 2026-10), and mixing them with plain words
+ * still misses one-word titles. Instead the plugin asks for the API's maximum
+ * and moves the titles that contain every word to the top (see rankByTitle).
  */
 
 const NAME = 'Google Books';
 /** Width of the cover written to the note (the API thumbnail is 128 px wide). */
 const COVER_WIDTH = 'w500';
+/** The API's maximum page size; the list shown is still capped at MAX_RESULTS. */
+const FETCH_RESULTS = 40;
+/** The API often answers 503 to a request that works a moment later. */
+const RETRIES = 2;
+const RETRY_DELAY_MS = 600;
 
-/** "intitle:a intitle:b": every word must be in the title ("intitle:" applies to one term only). Punctuation is dropped. */
-export function titleTerms(query: string): string {
-	return query
-		.split(/[^\p{L}\p{N}'-]+/u)
-		.filter((word) => word.length > 0)
-		.map((word) => `intitle:${word}`)
-		.join(' ');
+/** Words of the query, punctuation dropped ("Duna: o messias" → ["Duna", "o", "messias"]). */
+export function searchWords(query: string): string[] {
+	return query.split(/[^\p{L}\p{N}'-]+/u).filter((word) => word.length > 0);
 }
 
-export function volumesUrl(terms: string, key: string): string {
+export function volumesUrl(words: readonly string[], key: string): string {
 	return (
-		`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(terms)}` +
-		`&maxResults=${MAX_RESULTS}&printType=books&key=${encodeURIComponent(key)}`
+		`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(words.join(' '))}` +
+		`&maxResults=${FETCH_RESULTS}&printType=books&key=${encodeURIComponent(key)}`
 	);
+}
+
+/** Lowercased words without accents or punctuation ("Anéis," → "aneis"). */
+function foldWords(text: string): string[] {
+	return text
+		.normalize('NFKD')
+		.replace(/\p{M}/gu, '')
+		.toLowerCase()
+		.split(/[^\p{L}\p{N}]+/u)
+		.filter((word) => word.length > 0);
+}
+
+/**
+ * Results whose title has every query word (as a whole word or the start of
+ * one, ignoring case and accents) first, the others after them, each group in
+ * the API's order. The subtitle line is not checked.
+ */
+export function rankByTitle(results: SearchResult[], words: readonly string[]): SearchResult[] {
+	const wanted = foldWords(words.join(' '));
+	const inTitle = (result: SearchResult) => {
+		const title = foldWords(result.title);
+		return wanted.every((word) => title.some((titleWord) => titleWord.startsWith(word)));
+	};
+	return [...results.filter(inTitle), ...results.filter((result) => !inTitle(result))];
+}
+
+async function fetchVolumes(url: string): Promise<unknown> {
+	for (let attempt = 0; ; attempt++) {
+		try {
+			return await getJson(url);
+		} catch (error) {
+			if (!(error instanceof HttpError && error.status === 503) || attempt >= RETRIES) throw error;
+			await new Promise((resolve) => window.setTimeout(resolve, RETRY_DELAY_MS));
+		}
+	}
 }
 
 /**
@@ -56,6 +97,7 @@ function pickIsbn(identifiers: unknown): string | undefined {
 	return find('ISBN_13') ?? find('ISBN_10');
 }
 
+/** Every volume with an id and a title, in the API's order (search() ranks, dedupes and caps them). */
 export function parseGoogleBooks(json: unknown): SearchResult[] {
 	if (!isRecord(json)) return [];
 	const results: SearchResult[] = [];
@@ -87,7 +129,7 @@ export function parseGoogleBooks(json: unknown): SearchResult[] {
 			},
 		});
 	}
-	return finalize(results);
+	return results;
 }
 
 export function createGoogleBooks(apiKey: () => string | null): Provider {
@@ -96,12 +138,13 @@ export function createGoogleBooks(apiKey: () => string | null): Provider {
 		name: NAME,
 		kinds: ['book'],
 		async search(query: string): Promise<SearchResult[]> {
-			const terms = titleTerms(cleanQuery(query) ?? '');
-			if (terms === '') return [];
+			const words = searchWords(cleanQuery(query) ?? '');
+			if (words.length === 0) return [];
 			const key = apiKey()?.trim();
 			if (!key) throw new MissingCredentialsError(NAME);
 			try {
-				return parseGoogleBooks(await getJson(volumesUrl(terms, key)));
+				const results = parseGoogleBooks(await fetchVolumes(volumesUrl(words, key)));
+				return finalize(rankByTitle(results, words));
 			} catch (error) {
 				throw credentialRefused(error);
 			}
