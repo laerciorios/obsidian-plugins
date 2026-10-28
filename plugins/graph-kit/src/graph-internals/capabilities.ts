@@ -28,10 +28,15 @@ export function checkCapability(capability: Capability, graph: OpenGraph): Capab
 		case 'nodeText': {
 			if (!node) return PENDING;
 			if (typeof node.id !== 'string' || typeof node.type !== 'string') return missing('node.id/node.type');
-			if (!('text' in node)) return missing('node.text');
-			const text = bag(node.text);
+			const checked = methods(node, 'node', ['getDisplayText', 'initGraphics', 'clearGraphics']);
+			if (checked.status !== 'ok') return checked;
+			// `text` only exists after initGraphics: a node waiting for its first frame has none yet.
+			const drawn = rawNodes(graph.renderer).find((item) => item.rendered === true);
+			if (!drawn) return PENDING;
+			if (!('text' in drawn)) return missing('node.text');
+			const text = bag(drawn.text);
 			if (text && typeof text.text !== 'string') return missing('node.text.text');
-			return methods(node, 'node', ['getDisplayText', 'initGraphics', 'clearGraphics']);
+			return OK;
 		}
 		case 'nodeGraphics': {
 			if (!node) return PENDING;
