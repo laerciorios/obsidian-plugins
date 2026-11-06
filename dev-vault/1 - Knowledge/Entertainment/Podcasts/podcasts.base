@@ -1,0 +1,40 @@
+filters:
+  and:
+    - file.path.startsWith("1 - Knowledge/Entertainment/Podcasts/DB/")
+formulas:
+  capa: if(cover, cover, file(file.folder + "/index.md").properties.cover)
+properties:
+  formula.capa:
+    displayName: Capa
+views:
+  - type: cards
+    name: Galeria de episódios
+    filters:
+      and:
+        - kind == "podcast-episode"
+    order:
+      - title
+      - program
+      - number
+      - published
+      - listened
+    sort:
+      - property: listened
+        direction: DESC
+    image: formula.capa
+    imageFit: contain
+    imageAspectRatio: 1
+  - type: table
+    name: Episódios
+    filters:
+      and:
+        - kind == "podcast-episode"
+        - file.inFolder(this.file.folder)
+    order:
+      - title
+      - number
+      - listened
+      - topics
+    sort:
+      - property: listened
+        direction: DESC

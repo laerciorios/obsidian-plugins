@@ -1,0 +1,6 @@
+{
+	"https://radiopixel.example/feed/podcast": "radio-pixel.xml",
+	"https://mesadebar.example/rss": "mesa-de-bar.xml",
+	"https://labdigital.example/category/podcast/feed/": "lab-digital.xml",
+	"https://fitaantiga.example/rss": "fita-antiga.xml"
+}

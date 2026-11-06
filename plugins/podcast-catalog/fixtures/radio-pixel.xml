@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fictional feed for the dev-vault. {{daysAgo:N}} becomes a date N days before the fixtures run. -->
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>RÁDIO PIXEL</title>
+		<link>https://radiopixel.example</link>
+		<itunes:image href="https://radiopixel.example/capa.png"/>
+		<item>
+			<title><![CDATA[Órbita #322: Lagoa Funda, Remake de Cometa 3, Vela e Martelo e mais!]]></title>
+			<link>https://radiopixel.example/2026/orbita-322/</link>
+			<guid isPermaLink="false">https://radiopixel.example/?p=322</guid>
+			<pubDate>{{daysAgo:1}}</pubDate>
+			<itunes:duration>2:05:09</itunes:duration>
+			<description><![CDATA[Recebemos Fulana Prado para martelar tudo em Vela e Martelo e explorar a Lagoa Funda. Nas notícias, a feira de jogos, o remake de Cometa 3 e mais!<!-- extensão do feed --><br /><strong>Blocos</strong><ul><li>00:11:49: Feira de Jogos da Serra</li><li>00:19:07: Cometa 3 adiado</li><li>00:38:41: Remake de Cometa 1?</li><li>01:06:29: Vela e Martelo</li><li>01:38:27: Lagoa Funda</li></ul><strong>Apoie</strong><ul><li><a href="https://radiopixel.example/apoie">Apoie o Rádio Pixel</a></li></ul>]]></description>
+		</item>
+		<item>
+			<title><![CDATA[TURBO #78: Hiro Tanabe e o fliperama perdido]]></title>
+			<link>https://radiopixel.example/2026/turbo-78/</link>
+			<guid isPermaLink="false">https://radiopixel.example/?p=78</guid>
+			<pubDate>{{daysAgo:2}}</pubDate>
+			<itunes:image href="https://radiopixel.example/turbo78.jpg"/>
+			<itunes:duration>6:47:08</itunes:duration>
+			<description><![CDATA[<p>Visionário e irreverente, Hiro Tanabe criou o fliperama perdido. Leia #história e [[links]] sem virar link.</p><p>MARCAÇÕES DE TEMPO</p><ul><li><p>(0:00:00) - Abertura</p></li><li><p>(0:02:28) - Hiro Tanabe e o carisma infinito</p></li><li><p>(1:42:44) - O fliperama perdido</p></li></ul>]]></description>
+		</item>
+		<item>
+			<title><![CDATA[Linha Fria #51: Cartas na mesa]]></title>
+			<link>https://radiopixel.example/2026/linha-fria-51/</link>
+			<guid isPermaLink="false">https://radiopixel.example/?p=51</guid>
+			<pubDate>{{daysAgo:2}}</pubDate>
+			<itunes:duration>58:10</itunes:duration>
+			<description><![CDATA[<p>Descrição fictícia.</p>]]></description>
+		</item>
+		<item>
+			<title><![CDATA[Órbita #321: Robôs, Vela e Martelo, Fim da Lagoa e mais!]]></title>
+			<link>https://radiopixel.example/2026/orbita-321/</link>
+			<guid isPermaLink="false">https://radiopixel.example/?p=321</guid>
+			<pubDate>{{daysAgo:3}}</pubDate>
+			<itunes:duration>2:48:06</itunes:duration>
+			<description><![CDATA[(00:00:00) Abertura e primeiro giro de notícias<br />
+(00:21:01) Coluna aberta: robôs na Lua<br />
+(00:52:53) Vela e Martelo<br />
+<br />
+Três assuntos em dez dias!<br /><br />Mas, principalmente, o fim da Lagoa.]]></description>
+		</item>
+		<item>
+			<title><![CDATA[Órbita #320: Cometa, Vela e o fim da Lagoa]]></title>
+			<link>https://radiopixel.example/2026/orbita-320/</link>
+			<guid isPermaLink="false">https://radiopixel.example/?p=320</guid>
+			<pubDate>{{daysAgo:5}}</pubDate>
+			<itunes:duration>2:41:22</itunes:duration>
+			<description><![CDATA[<p>Descrição fictícia.</p>]]></description>
+		</item>
+		<item>
+			<title><![CDATA[Turbo #77: A história do disquete]]></title>
+			<link>https://radiopixel.example/2026/turbo-77/</link>
+			<guid isPermaLink="false">https://radiopixel.example/?p=77</guid>
+			<pubDate>{{daysAgo:20}}</pubDate>
+			<itunes:duration>4:10:00</itunes:duration>
+			<description><![CDATA[<p>Descrição fictícia.</p>]]></description>
+		</item>
+		<item>
+			<title><![CDATA[Órbita #300: O começo de tudo]]></title>
+			<link>https://radiopixel.example/2026/orbita-300/</link>
+			<guid isPermaLink="false">https://radiopixel.example/?p=300</guid>
+			<pubDate>{{daysAgo:120}}</pubDate>
+			<itunes:duration>1:30:00</itunes:duration>
+			<description><![CDATA[<p>Descrição fictícia.</p>]]></description>
+		</item>
+	</channel>
+</rss>

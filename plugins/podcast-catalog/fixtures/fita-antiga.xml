@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fictional feed for the dev-vault. {{daysAgo:N}} becomes a date N days before the fixtures run. -->
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Fita Antiga - Música de Ontem</title>
+		<link>https://fitaantiga.example</link>
+		<itunes:image href="https://fitaantiga.example/capa.jpg"/>
+		<item>
+			<title><![CDATA[Fita Antiga 88 - Lados A e B]]></title>
+			<guid isPermaLink="false">fita-88</guid>
+			<pubDate>{{daysAgo:2}}</pubDate>
+			<itunes:duration>01:54:11</itunes:duration>
+			<description><![CDATA[Lado A e lado B, sem capítulos.]]></description>
+		</item>
+		<item>
+			<title><![CDATA[Fita Antiga 87 - O toca-discos]]></title>
+			<guid isPermaLink="false">fita-87</guid>
+			<pubDate>{{daysAgo:9}}</pubDate>
+			<itunes:duration>01:37:55</itunes:duration>
+			<description><![CDATA[<p>Descrição fictícia.</p>]]></description>
+		</item>
+	</channel>
+</rss>

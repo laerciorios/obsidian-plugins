@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fictional feed for the dev-vault. {{daysAgo:N}} becomes a date N days before the fixtures run. -->
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Mesa de Bar</title>
+		<link>https://www.mesadebar.example/</link>
+		<itunes:image href="https://mesadebar.example/capa.png"/>
+		<item>
+			<title><![CDATA[Vitória da razão: o síndico faz história e o porteiro encena farsa]]></title>
+			<guid isPermaLink="false">0bd197e2-mesa-0001</guid>
+			<pubDate>{{daysAgo:1}}</pubDate>
+			<itunes:duration>4958</itunes:duration>
+			<description><![CDATA[<p>Convidados: Ana Lima, colunista e repórter do Diário da Serra e autora do blog Horta 2.0, e Bruno Reis, professor de Botânica da UFX. Na noite de terça-feira, o síndico disse que aceita a derrota.</p><p>Responda à nossa pesquisa: https://mesadebar.example/pesquisa</p>]]></description>
+		</item>
+		<item>
+			<title><![CDATA[A reunião de condomínio que não acabou]]></title>
+			<link>https://mesadebar.example/ep/reuniao-de-condominio</link>
+			<guid isPermaLink="false">34f764d6-mesa-0002</guid>
+			<pubDate>{{daysAgo:4}}</pubDate>
+			<itunes:duration>5336</itunes:duration>
+			<description><![CDATA[<p>Convidado: Carla Dias, pesquisadora do prédio e autora do livro "Condomínios". Quando a reunião começou…</p>]]></description>
+		</item>
+		<item>
+			<title><![CDATA[O elevador quebrado e a crise do prédio]]></title>
+			<link>https://mesadebar.example/ep/elevador</link>
+			<pubDate>{{daysAgo:11}}</pubDate>
+			<itunes:duration>4344</itunes:duration>
+			<description><![CDATA[<p>Descrição fictícia.</p>]]></description>
+		</item>
+	</channel>
+</rss>

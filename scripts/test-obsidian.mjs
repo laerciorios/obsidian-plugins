@@ -14,6 +14,7 @@ export class ToggleComponent {}
 export class TAbstractFile {}
 export class TFile extends TAbstractFile {}
 export class TFolder extends TAbstractFile {}
+export class MarkdownView {}
 export class Notice {
 	constructor(message) {
 		this.message = message;
@@ -35,6 +36,10 @@ export function normalizePath(path) {
 
 export function getLinkpath(link) {
 	return link.split('#')[0] ?? link;
+}
+
+export function parseYaml() {
+	throw new Error('parseYaml is not available in unit tests');
 }
 
 export function getFrontMatterInfo() {

@@ -1,0 +1,22 @@
+{
+	"name": "podcast-catalog",
+	"version": "0.1.0",
+	"private": true,
+	"description": "File podcast episodes as notes, with suggestions and search from the feeds of the podcasts in your vault.",
+	"main": "dist/main.js",
+	"scripts": {
+		"dev": "node ../../scripts/esbuild.mjs",
+		"build": "tsc --noEmit && node ../../scripts/esbuild.mjs --production",
+		"typecheck": "tsc --noEmit",
+		"lint": "eslint src",
+		"test": "node ../../scripts/test.mjs",
+		"fixtures": "node scripts/fixtures.mjs"
+	},
+	"dependencies": {
+		"@obsidian-plugins/core-plugins": "workspace:*",
+		"@obsidian-plugins/i18n": "workspace:*"
+	},
+	"devDependencies": {
+		"@xmldom/xmldom": "0.9.12"
+	}
+}

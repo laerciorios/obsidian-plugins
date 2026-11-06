@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fictional feed for the dev-vault. {{daysAgo:N}} becomes a date N days before the fixtures run. -->
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Podcast - Laboratório Digital</title>
+		<link>https://www.labdigital.example/category/podcast/</link>
+		<generator>https://wordpress.org/?v=7.0</generator>
+		<itunes:image href="https://labdigital.example/logo.png"/>
+		<item>
+			<title><![CDATA[Testes automáticos na era dos robôs – Laboratório Digital #211]]></title>
+			<link>https://labdigital.example/testes-automaticos-laboratorio-digital-211/</link>
+			<guid isPermaLink="false">https://labdigital.example/?p=211</guid>
+			<pubDate>{{daysAgo:6}}</pubDate>
+			<itunes:duration>50:45</itunes:duration>
+			<description><![CDATA[<p>O post apareceu primeiro em Laboratório Digital.</p>]]></description>
+			<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Hoje o papo é sobre testes automáticos!</p>
+
+<p class="wp-block-paragraph">Neste episódio, conversamos sobre robôs que testam robôs.</p>
+<ul class="wp-block-list"><li><a href="https://social.example/a">Ana Lima</a>, a host</li><li><a href="https://social.example/b">Bruno Reis</a>, cohost</li></ul>]]></content:encoded>
+		</item>
+		<item>
+			<title><![CDATA[Arquitetura de hortas distribuídas – Laboratório Digital #210]]></title>
+			<link>https://labdigital.example/hortas-distribuidas-laboratorio-digital-210/</link>
+			<guid isPermaLink="false">https://labdigital.example/?p=210</guid>
+			<pubDate>{{daysAgo:13}}</pubDate>
+			<itunes:duration>35:52</itunes:duration>
+			<description><![CDATA[<p>Descrição fictícia.</p>]]></description>
+		</item>
+		<item>
+			<title><![CDATA[Lab.Digital comenta: O fim do disquete – Laboratório Digital #209]]></title>
+			<link>https://labdigital.example/fim-do-disquete-laboratorio-digital-209/</link>
+			<guid isPermaLink="false">https://labdigital.example/?p=209</guid>
+			<pubDate>{{daysAgo:20}}</pubDate>
+			<itunes:duration>33:53</itunes:duration>
+			<description><![CDATA[<p>Descrição fictícia.</p>]]></description>
+		</item>
+	</channel>
+</rss>
