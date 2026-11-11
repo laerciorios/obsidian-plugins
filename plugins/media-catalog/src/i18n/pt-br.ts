@@ -272,6 +272,9 @@ export const ptBR: Translation<typeof en> = {
 	'settings.downloadCovers.desc':
 		'Deixa "Baixar para os anexos" marcado no formulário. O arquivo é salvo como <nota>-cover.<ext> na pasta de anexos.',
 	'settings.sources.heading': 'Fontes',
+	'settings.movieSource.name': 'Fonte de filmes',
+	'settings.movieSource.desc':
+		'Fonte escolhida primeiro na busca de filmes. O IMDb não precisa de chave, mas a API dele não é pública e pode mudar; o TMDB, a base do Letterboxd, tem API documentada e precisa de uma chave gratuita.',
 	'settings.bookSource.name': 'Fonte de livros',
 	'settings.bookSource.desc':
 		'Fonte escolhida primeiro na busca de livros. O Open Library não precisa de chave e traz o ano da primeira publicação; o Google Books acha mais edições em português, mas precisa de chave.',
@@ -301,6 +304,11 @@ export const ptBR: Translation<typeof en> = {
 	'settings.igdbClientSecret.desc': 'Escolha o segredo com o client secret do mesmo app da Twitch.',
 	'settings.googleBooksKey.name': 'Chave do Google Books',
 	'settings.googleBooksKey.desc': 'Só para a fonte Google Books. Gratuita: ative a Books API no console do Google Cloud.',
+	'settings.tmdbKey.name': 'Chave do TMDB',
+	'settings.tmdbKey.desc':
+		'Só para a fonte TMDB. Gratuita para uso pessoal: no themoviedb.org, abra Settings, API e escolha o segredo com a API key ou o API read access token.',
+	'settings.credits.heading': 'Créditos',
+	'settings.credits.tmdb': 'Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.',
 
 	// ---- note text (written into new notes, in the app language) -----------
 	'note.tracks.heading': 'Faixas',

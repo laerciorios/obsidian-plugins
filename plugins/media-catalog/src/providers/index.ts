@@ -6,6 +6,7 @@ import { createImdb } from './imdb';
 import { createItunes, createItunesClient } from './itunes';
 import { createMusicBrainz } from './musicbrainz';
 import { createOpenLibrary } from './open-library';
+import { createTmdb } from './tmdb';
 import { createTvmaze } from './tvmaze';
 
 export type { AlbumOptions } from './albums';
@@ -14,14 +15,15 @@ export interface ProviderDeps {
 	/** Read at call time; null when not configured. */
 	igdbCredentials: () => { clientId: string; clientSecret: string } | null;
 	googleBooksKey: () => string | null;
+	tmdbKey: () => string | null;
 	/** `MediaCatalog/<manifest.version> ( <manifest.authorUrl> )` — sent to MusicBrainz (required) and the Cover Art Archive. */
 	userAgent: string;
 	/** Read at call time from the settings. */
 	albumOptions: () => AlbumOptions;
 }
 
-/** Display order of the sources: Open Library first for books, MusicBrainz for albums (no key needed). */
-const ORDER: readonly ProviderId[] = ['imdb', 'tvmaze', 'open-library', 'google-books', 'igdb', 'musicbrainz', 'itunes'];
+/** Display order of the sources: the ones that need no key first (IMDb for movies, Open Library for books, MusicBrainz for albums). */
+const ORDER: readonly ProviderId[] = ['imdb', 'tmdb', 'tvmaze', 'open-library', 'google-books', 'igdb', 'musicbrainz', 'itunes'];
 
 /** User-Agent MusicBrainz asks for: application/version plus a contact URL. */
 export function userAgentFor(manifest: { version: string; authorUrl?: string }): string {
@@ -34,6 +36,7 @@ export function createProviders(deps: ProviderDeps): Provider[] {
 	const itunes = createItunesClient();
 	return [
 		createImdb(),
+		createTmdb(deps.tmdbKey),
 		createTvmaze(),
 		createOpenLibrary(),
 		createGoogleBooks(deps.googleBooksKey),
@@ -43,7 +46,7 @@ export function createProviders(deps: ProviderDeps): Provider[] {
 	];
 }
 
-/** Providers for a kind, in display order. book → [open-library, google-books]; album → [musicbrainz, itunes]. */
+/** Providers for a kind, in display order. movie → [imdb, tmdb]; book → [open-library, google-books]; album → [musicbrainz, itunes]. */
 export function providersFor(providers: readonly Provider[], kind: MediaKind): Provider[] {
 	return providers
 		.filter((provider) => provider.kinds.includes(kind))

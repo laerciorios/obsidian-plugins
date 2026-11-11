@@ -9,7 +9,7 @@ import type { CatalogSettings } from '../types';
  * key itself is read with getSecret() at the moment a request needs it.
  */
 
-export type SecretKey = 'igdbClientId' | 'igdbClientSecret' | 'googleBooksApiKey';
+export type SecretKey = 'igdbClientId' | 'igdbClientSecret' | 'googleBooksApiKey' | 'tmdbApiKey';
 
 /** Value of a secret by id from app.secretStorage; null when id is empty or not found. */
 export function readSecret(app: App, id: string): string | null {
@@ -28,6 +28,11 @@ export function igdbCredentials(app: App, settings: CatalogSettings): { clientId
 
 export function googleBooksKey(app: App, settings: CatalogSettings): string | null {
 	return readSecret(app, settings.googleBooksApiKey);
+}
+
+/** The TMDB v3 API key or API read access token (providers/tmdb.ts tells them apart). */
+export function tmdbKey(app: App, settings: CatalogSettings): string | null {
+	return readSecret(app, settings.tmdbApiKey);
 }
 
 export interface SecretRowOptions {

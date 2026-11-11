@@ -7,6 +7,7 @@ import type {
 	DESTINATIONS,
 	HLTB_MEASURES,
 	KINDS,
+	MOVIE_SOURCES,
 	PRIORITIES,
 	PROVIDER_IDS,
 	STATUSES,
@@ -20,13 +21,14 @@ export type Destination = (typeof DESTINATIONS)[number];
 export type Priority = (typeof PRIORITIES)[number];
 export type HltbMeasure = (typeof HLTB_MEASURES)[number];
 export type ProviderId = (typeof PROVIDER_IDS)[number];
+export type MovieSource = (typeof MOVIE_SOURCES)[number];
 export type BookSource = (typeof BOOK_SOURCES)[number];
 export type AlbumSource = (typeof ALBUM_SOURCES)[number];
 
 /** One item of a provider's search results. Everything except the ids and title is optional. */
 export interface SearchResult {
 	provider: ProviderId;
-	/** The provider's own id (IMDb "tt…", TVmaze show id, Open Library work key…). */
+	/** The provider's own id (IMDb "tt…", TMDB movie id, TVmaze show id, Open Library work key…). */
 	externalId: string;
 	kind: MediaKind;
 	title: string;
@@ -186,6 +188,8 @@ export interface CatalogSettings {
 	/** Status suggested for catalog notes (backlog is a destination, not a status of the form). */
 	defaultStatus: CatalogStatus;
 	downloadCovers: boolean;
+	/** Source selected first when searching movies. */
+	movieSource: MovieSource;
 	bookSource: BookSource;
 	/** Source selected first when searching albums. */
 	albumSource: AlbumSource;
@@ -209,6 +213,7 @@ export interface CatalogSettings {
 	igdbClientId: string;
 	igdbClientSecret: string;
 	googleBooksApiKey: string;
+	tmdbApiKey: string;
 }
 
 /** Catalog note read back from its frontmatter. */

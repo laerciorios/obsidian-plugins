@@ -55,10 +55,10 @@ export class MissingCredentialsError extends CatalogError {
 }
 
 /**
- * Sources that use an API key (the `name` of providers/google-books.ts and
- * providers/igdb.ts): only for them does a 401/403 point to the key.
+ * Sources that use an API key (the `name` of providers/google-books.ts,
+ * providers/igdb.ts and providers/tmdb.ts): only for them does a 401/403 point to the key.
  */
-const KEYED_SOURCES: ReadonlySet<string> = new Set(['Google Books', 'IGDB']);
+const KEYED_SOURCES: ReadonlySet<string> = new Set(['Google Books', 'IGDB', 'TMDB']);
 
 /** User-facing message for a failed search or download. */
 export function describeError(error: unknown, source: string): string {

@@ -14,7 +14,7 @@ import { updateNoteAliases } from './modal/update-aliases';
 import { createProviders, userAgentFor } from './providers';
 import { createHltb } from './providers/hltb';
 import type { HltbClient } from './providers/hltb';
-import { googleBooksKey, igdbCredentials } from './settings/secrets';
+import { googleBooksKey, igdbCredentials, tmdbKey } from './settings/secrets';
 import { defaultSettings, normalizeSettings } from './settings/settings';
 import { MediaCatalogSettingTab } from './settings/settings-tab';
 import type { CatalogContext, CatalogNoteInfo, CatalogSettings, Provider } from './types';
@@ -31,6 +31,7 @@ export default class MediaCatalogPlugin extends Plugin implements CatalogContext
 		this.providers = createProviders({
 			igdbCredentials: () => igdbCredentials(this.app, this.settings),
 			googleBooksKey: () => googleBooksKey(this.app, this.settings),
+			tmdbKey: () => tmdbKey(this.app, this.settings),
 			userAgent: userAgentFor(this.manifest),
 			albumOptions: () => ({
 				includeEps: this.settings.albumIncludeEps,

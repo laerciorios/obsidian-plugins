@@ -122,7 +122,7 @@ export class SearchStep implements Step {
 		const provider = sourcesFor(context, this.state.kind, this.host.options).find((p) => p.id === value);
 		if (!provider || provider.id === this.state.providerId) return;
 		this.state.providerId = provider.id;
-		// Remembered like the kind: the next book or album search starts on this source.
+		// Remembered like the kind: the next movie, book or album search starts on this source.
 		if (rememberSource(context.settings, this.state.kind, provider.id)) context.settingsChanged();
 		this.clearResults();
 		void this.run();

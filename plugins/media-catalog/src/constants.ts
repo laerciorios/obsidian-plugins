@@ -22,7 +22,8 @@ export const DEFAULT_HLTB_MEASURE = 'main-extra';
 export const ESTIMATED_HOURS_KEY = 'estimated_hours';
 /** HowLongToBeat search tokens are renewed after this (and on a 403, as the site does). */
 export const HLTB_TOKEN_TTL_MS = 10 * 60_000;
-export const PROVIDER_IDS = ['imdb', 'tvmaze', 'google-books', 'open-library', 'igdb', 'musicbrainz', 'itunes'] as const;
+export const PROVIDER_IDS = ['imdb', 'tmdb', 'tvmaze', 'google-books', 'open-library', 'igdb', 'musicbrainz', 'itunes'] as const;
+export const MOVIE_SOURCES = ['imdb', 'tmdb'] as const;
 export const BOOK_SOURCES = ['open-library', 'google-books'] as const;
 export const ALBUM_SOURCES = ['musicbrainz', 'itunes'] as const;
 
@@ -106,6 +107,7 @@ export const HISTORY_TEXT = { separator: ' · ', range: ' → ', open: '?', hour
 export const API_HOSTS = [
 	'v3.sg.media-imdb.com',
 	'caching.graphql.imdb.com',
+	'api.themoviedb.org',
 	'api.tvmaze.com',
 	'www.googleapis.com',
 	'openlibrary.org',
@@ -120,6 +122,7 @@ export const API_HOSTS = [
 /** Hosts covers are shown from and downloaded from. */
 export const IMAGE_HOSTS = [
 	'm.media-amazon.com',
+	'image.tmdb.org',
 	'static.tvmaze.com',
 	'books.google.com',
 	'books.googleusercontent.com',
@@ -144,7 +147,8 @@ export const IMAGE_HOST_SUFFIXES = ['.archive.org'] as const;
 /**
  * Countries offered for the alternative title (ISO 3166-1 alpha-2), with the
  * language the title is asked in. IMDb picks the title by country and writes
- * it in this language (Japan without "ja-JP" answers the romanized title).
+ * it in this language (Japan without "ja-JP" answers the romanized title);
+ * TMDB keeps one translation per language and country.
  */
 export const ALIAS_COUNTRIES = {
 	AR: 'es-AR',

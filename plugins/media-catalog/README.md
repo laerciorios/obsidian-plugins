@@ -22,11 +22,11 @@ Uma nota é do catálogo quando o frontmatter tem `kind` igual a `movie`, `serie
 
 ### Adicionar ao catálogo
 
-1. **Tipo**: Filme, Série, Jogo, Livro ou Álbum. O modal abre no último tipo usado, com o foco na busca. Para livros e álbuns aparece também **Fonte** (Open Library ou Google Books; MusicBrainz ou iTunes); a fonte escolhida fica salva para a próxima vez, separada por tipo.
+1. **Tipo**: Filme, Série, Jogo, Livro ou Álbum. O modal abre no último tipo usado, com o foco na busca. Para filmes, livros e álbuns aparece também **Fonte** (IMDb ou TMDB; Open Library ou Google Books; MusicBrainz ou iTunes); a fonte escolhida fica salva para a próxima vez, separada por tipo.
 2. **Busca**: com 2 caracteres ou mais, a busca roda sozinha depois de uma pausa na digitação. Enter busca na hora. Espaços a mais no começo ou no fim não refazem a busca. Um ano no fim (`samambaia 2031` ou `samambaia (2031)`) não vai para a fonte: a busca é por `samambaia`, e o primeiro resultado de 2031 vem destacado. Um resultado com o título inteiro (um título que termina num número, como `Samambaia 2031`) tem preferência. Em álbuns, a busca aceita título, artista ou os dois (`maré de musgo`, `lia broto`, `maré de musgo lia broto`).
-3. **Resultado**: cada card mostra capa, título, ano, uma linha de detalhe (elenco, canal e anos, autores, estúdio ou artista) e a fonte. Em álbuns, a capa é quadrada e uma linha a mais diz o tipo (**Álbum** ou **EP**) e o número de faixas, quando a fonte informa. O primeiro (ou o do ano pedido) vem destacado, mas **nada é escolhido sozinho**, nem quando a busca devolve um resultado só: escolha com Enter ou com um clique.
+3. **Resultado**: cada card mostra capa, título, ano, uma linha de detalhe (elenco ou título original, canal e anos, autores, estúdio ou artista) e a fonte. Em álbuns, a capa é quadrada e uma linha a mais diz o tipo (**Álbum** ou **EP**) e o número de faixas, quando a fonte informa. O primeiro (ou o do ano pedido) vem destacado, mas **nada é escolhido sozinho**, nem quando a busca devolve um resultado só: escolha com Enter ou com um clique.
 4. **Capa e faixas** (só álbuns): ao escolher, o modal mostra o álbum com um indicador de carregamento. No MusicBrainz, "Procurando capa e faixas…": confere se o Cover Art Archive tem a capa e, ao mesmo tempo, busca a lista de faixas (ver [Faixas e edições](#faixas-e-edições)). Sem capa lá e com **Capas do iTunes** ligado, procura o mesmo álbum (artista e título) no iTunes e usa a capa dele; sem nenhuma, a nota sai sem capa. No iTunes, a capa já veio na busca, e o modal mostra "Procurando as faixas…". Com **Incluir lista de faixas em álbuns** desligado, as faixas não são buscadas: no MusicBrainz aparece só "Procurando a capa…", e no iTunes o modal vai direto ao formulário. **Voltar** nesse momento volta para a busca, e Esc fecha: as respostas que chegarem depois são descartadas. Escolher o mesmo resultado de novo, depois de **Voltar**, não repete as consultas (uma lista de faixas que falhou é buscada de novo).
-5. **Diretores** (só filmes): a busca do IMDb não traz os diretores, então, ao escolher, o modal mostra o filme com "Procurando os diretores…" e pede ao IMDb os diretores do título (os da linha "Director" da página do filme, na ordem de lá). Eles vêm preenchidos em **Diretor**. Se a consulta falhar ou passar de 5 segundos, o formulário abre com o campo vazio: o cadastro nunca fica preso nela. **Voltar** e Esc funcionam como no passo anterior, e escolher o mesmo filme de novo não repete a consulta (uma que falhou é feita de novo).
+5. **Diretores** (só filmes): a busca não traz os diretores, então, ao escolher, o modal mostra o filme com "Procurando os diretores…" e pede à fonte os diretores do título. No IMDb, são os da linha "Director" da página do filme, na ordem de lá; no TMDB, a equipe com a função "Director", na mesma consulta que traz o título do país. Eles vêm preenchidos em **Diretor**. Se a consulta falhar ou passar de 5 segundos, o formulário abre com o campo vazio: o cadastro nunca fica preso nela. **Voltar** e Esc funcionam como no passo anterior, e escolher o mesmo filme de novo não repete a consulta (uma que falhou é feita de novo).
 6. **Temporada** (só séries): grade com pôster, número de episódios e ano de cada temporada.
 7. **Confirmar**: o formulário vem preenchido com o resultado, e a capa aparece grande ao lado do título. Quando a temporada tem pôster próprio, diferente do da série, dois botões abaixo dos dados escolhem entre **Pôster da temporada** (o padrão) e **Pôster da série**; a capa grande e a nota seguem a escolha. Em álbuns, a linha do tipo mostra o número de faixas e a duração total da lista que vai para a nota (`Álbum · 10 faixas · 42:39`; com mais de um disco, `Álbum · 23 faixas · 2 discos · 1:31:05`; sem nenhuma duração conhecida, só o número). Quando a lista não veio (a fonte não respondeu ou não tem faixas), o formulário avisa "Lista de faixas indisponível: a nota será criada sem ela." **Criar nota** cria e abre a nota; num álbum sem lista de faixas, um aviso lembra que a nota saiu sem ela. **Voltar** retorna ao passo anterior sem perder a busca.
 
@@ -82,6 +82,7 @@ aliases: ["Fern Road", "Estrada das Samambaias"]
 ```
 
 - **Filmes** (IMDb): o título que o IMDb mostra para o país, no idioma dele (o Japão vem em japonês, não romanizado). Ver [Rede e privacidade](#rede-e-privacidade) sobre a API usada.
+- **Filmes** (TMDB): a tradução do título no idioma e no país (`pt-BR` para o Brasil, `ja-JP` para o Japão). O TMDB deixa vazia a tradução igual ao título principal: aí vale o título original, quando o idioma do país é o idioma original do filme, e o título em inglês, nos Estados Unidos. Outro país do mesmo idioma não serve, porque Portugal e Brasil, ou Espanha e México, costumam lançar o filme com títulos diferentes: sem a tradução do país, fica só o título.
 - **Séries** (TVmaze): o primeiro nome alternativo da série com o código do país (`/shows/{id}/akas`). O alias leva a mesma temporada do título: `"Horta Brava (S02)"`. Os nomes do TVmaze são editados pela comunidade: confira os que parecerem estranhos.
 - **Jogos** (IGDB): o nome da localização do jogo na região do país. A IGDB tem regiões próprias para Brasil, Japão, Coreia, China e Austrália; Estados Unidos, Canadá e México usam a América do Norte; os países europeus da lista, a Europa; Taiwan, a Ásia. Os outros países ficam só com o título.
 - **Livros e álbuns**: só o título. O título do livro já é o da edição lida, e o do álbum é o do lançamento.
@@ -178,6 +179,7 @@ O corpo é gravado antes do frontmatter: se a segunda gravação falhar, rodar o
 | Tipo | Fonte | Chave | O que traz |
 |---|---|---|---|
 | Filme | IMDb (sugestões da busca do site) | não | Título, ano, elenco e capa. Só filmes, telefilmes e curtas; séries, pessoas e franquias ficam de fora. Os diretores e o título por país vêm da API GraphQL do site. |
+| Filme | TMDB (The Movie Database, a base do Letterboxd) | sim | Título em inglês, ano, título original e pôster. Os diretores e o título por país vêm de uma consulta de detalhes do filme escolhido. API documentada, gratuita para uso não comercial. |
 | Série | TVmaze | não | Série com canal e anos; por temporada, episódios, ano de estreia e pôster (sem pôster, usa o da série). Nomes por país (`akas`). |
 | Livro | Open Library | não | Uma obra por resultado: autores, ano da primeira publicação, páginas (mediana das edições) e capa. |
 | Livro | Google Books | sim | Edições, inclusive brasileiras: autores, ano da edição, páginas e capa. |
@@ -186,7 +188,14 @@ O corpo é gravado antes do frontmatter: se a segunda gravação falhar, rodar o
 | Álbum | MusicBrainz | não | Um resultado por álbum (o grupo de lançamentos, não cada edição): artista, ano do lançamento original e tipo. A capa vem do Cover Art Archive. Faixas com duração, da edição representativa ou da escolhida. |
 | Álbum | iTunes | não | Artista, ano, número de faixas e capa 600×600. Faixas com duração, do álbum da loja. Também é a fonte da capa quando o Cover Art Archive não tem a do álbum. |
 
-Cada busca traz no máximo 10 resultados. A fonte de livros que abre selecionada vem de **Fonte de livros**, nas configurações, e a de álbuns de **Fonte de álbuns**; trocar a fonte no modal também muda a opção do tipo.
+Cada busca traz no máximo 10 resultados. A fonte de filmes que abre selecionada vem de **Fonte de filmes**, nas configurações, a de livros de **Fonte de livros** e a de álbuns de **Fonte de álbuns**; trocar a fonte no modal também muda a opção do tipo.
+
+### Filmes
+
+- **IMDb** não pede chave, mas usa duas APIs que não são públicas, a busca de sugestões do site e a GraphQL do imdb.com (ver [Rede e privacidade](#rede-e-privacidade)), e elas podem mudar sem aviso. A busca traz no máximo 8 itens, misturando filmes, pessoas e franquias, e só os filmes ficam.
+- **TMDB** pede uma chave gratuita (ver [Chaves de API](#chaves-de-api)) e tem API documentada. A busca é sempre em inglês, como no IMDb, então o título da nota é o mesmo nas duas fontes, e a linha de detalhe mostra o título original quando ele é outro. Títulos adultos ficam de fora. O pôster tem 500 px de largura, de `image.tmdb.org`.
+- No TMDB, depois da escolha, uma consulta só (`/movie/<id>` com `credits` e `translations`) traz os diretores e o título do país. Ela fica guardada por 10 minutos: voltar e escolher o mesmo filme não repete a consulta.
+- A linha da fonte aponta para a página do filme na fonte escolhida: `- IMDb: https://www.imdb.com/title/<id>/` ou `- TMDB: https://www.themoviedb.org/movie/<id>`.
 
 ### Álbuns
 
@@ -211,10 +220,11 @@ As faixas são buscadas só depois da escolha do álbum, nunca na lista de resul
 
 - **Google Books**: no console do Google Cloud, ative a Books API num projeto e crie uma chave de API. A chave é gratuita, e sem ela a API recusa todas as chamadas.
 - **IGDB**: registre um app em [dev.twitch.tv](https://dev.twitch.tv/console/apps). O plugin usa o fluxo *client credentials*, então a URL de redirecionamento não importa (`http://localhost` serve). Guarde o client id e um client secret do app.
+- **TMDB**: crie uma conta em [themoviedb.org](https://www.themoviedb.org), abra **Settings → API** e peça uma chave de desenvolvedor para uso pessoal. A página mostra a **API Key** e o **API Read Access Token**, e qualquer um dos dois serve: o plugin reconhece o token (que tem pontos) e o manda no cabeçalho `Authorization: Bearer`; a chave vai no parâmetro `api_key`.
 
 As chaves ficam no chaveiro do Obsidian (**Settings → Keychain**, **Chaveiro** em português), não no `data.json`. Crie um segredo para cada valor e ligue-o na linha correspondente de **Chaves de API**, nas configurações do plugin. O plugin guarda só o id do segredo e lê o valor na hora da requisição, então uma chave nova vale sem recarregar o plugin. O chaveiro é por dispositivo e não sincroniza: em outro dispositivo, crie os segredos com os mesmos ids.
 
-Sem chave, a busca avisa que a fonte precisa de uma chave de API. Chave recusada e limite de requisições também têm mensagem própria, com **Tentar de novo**. A mensagem de chave recusada (respostas 401 e 403) só aparece para as fontes com chave, Google Books e IGDB; nas outras, o erro mostra o código da resposta.
+Sem chave, a busca avisa que a fonte precisa de uma chave de API. Chave recusada e limite de requisições também têm mensagem própria, com **Tentar de novo**. A mensagem de chave recusada (respostas 401 e 403) só aparece para as fontes com chave, Google Books, IGDB e TMDB; nas outras, o erro mostra o código da resposta.
 
 ## A nota criada
 
@@ -325,7 +335,7 @@ O corpo vem do **Template** das configurações ou, com o campo vazio, de `media
 
 Em álbuns com lista de faixas, a seção `## Faixas` entra no corpo logo antes de `## Impressões` (ou de `## Histórico`, que fica logo antes de `## Impressões`) (ver [Lista de faixas](#lista-de-faixas)). Um template sem `## Impressões` recebe a seção no começo do corpo; um template que já tem `## Faixas` tem essa seção substituída pela lista.
 
-Com **Link para a fonte** ligado, o corpo termina, depois de uma linha em branco, com a página da obra na fonte (sempre por último, depois da lista de faixas): `- IMDb: …`, `- TVmaze: …`, `- Open Library: …`, `- Google Books: …`, `- IGDB: …`, `- MusicBrainz: …` ou `- iTunes: …`. Um álbum do MusicBrainz com a capa do iTunes continua com a linha do MusicBrainz.
+Com **Link para a fonte** ligado, o corpo termina, depois de uma linha em branco, com a página da obra na fonte (sempre por último, depois da lista de faixas): `- IMDb: …`, `- TMDB: …`, `- TVmaze: …`, `- Open Library: …`, `- Google Books: …`, `- IGDB: …`, `- MusicBrainz: …` ou `- iTunes: …`. Um álbum do MusicBrainz com a capa do iTunes continua com a linha do MusicBrainz.
 
 ### Lista de faixas
 
@@ -402,6 +412,7 @@ A nota do catálogo recebe `reference: "[[1 - Knowledge/Software Development/_Re
 | Status padrão | Em andamento | Status que o formulário sugere para o catálogo (Em andamento, Concluído ou Abandonado). Um `backlog` salvo por versões antigas vira Em andamento. |
 | País do título alternativo | Nenhum | País (código ISO 3166-1, como `BR`, `PT`, `ES`, `FR`, `JP`) cujo título entra como segundo alias de filmes, séries e jogos. A lista mostra os países pelo nome, no idioma do Obsidian. Nenhum: o único alias é o título. |
 | Baixar capas por padrão | desligado | Deixa **Baixar para os anexos** selecionado no formulário e no **Trocar capa**. |
+| Fonte de filmes | IMDb | Fonte selecionada primeiro na busca de filmes. Trocar a fonte no modal também muda esta opção. |
 | Fonte de livros | Open Library | Fonte selecionada primeiro na busca de livros. Trocar a fonte no modal também muda esta opção. |
 | Fonte de álbuns | MusicBrainz | Fonte selecionada primeiro na busca de álbuns. Trocar a fonte no modal também muda esta opção. |
 | Tempo estimado (HowLongToBeat) | Main + Extra | Medida gravada em `estimated_hours` nos jogos do backlog: Main Story, Main + Extra ou Completionist. Desligado: nada é buscado no cadastro. |
@@ -413,6 +424,9 @@ A nota do catálogo recebe `reference: "[[1 - Knowledge/Software Development/_Re
 | Client id do IGDB | vazio | Segredo com o client id do app da Twitch. |
 | Client secret do IGDB | vazio | Segredo com o client secret do mesmo app. |
 | Chave do Google Books | vazio | Segredo com a chave da Books API. |
+| Chave do TMDB | vazio | Segredo com a API key ou o API read access token do TMDB. |
+
+Em **Créditos**, as configurações mostram o aviso que o TMDB pede a quem usa a API.
 
 O plugin também guarda no `data.json` o último tipo buscado (`lastKind`), para reabrir o modal nele.
 
@@ -422,16 +436,17 @@ O plugin também guarda no `data.json` o último tipo buscado (`lastKind`), para
 
 | Uso | Hosts |
 |---|---|
-| APIs | `v3.sg.media-imdb.com`, `caching.graphql.imdb.com`, `api.tvmaze.com`, `www.googleapis.com`, `openlibrary.org`, `covers.openlibrary.org`, `id.twitch.tv`, `api.igdb.com`, `musicbrainz.org`, `itunes.apple.com`, `howlongtobeat.com` |
-| Imagens (mostrar e baixar capas) | `m.media-amazon.com`, `static.tvmaze.com`, `books.google.com`, `books.googleusercontent.com`, `images.igdb.com`, `covers.openlibrary.org`, `coverartarchive.org`, `archive.org` e qualquer host terminado em `.archive.org`, `is1-ssl.mzstatic.com` a `is5-ssl.mzstatic.com` |
+| APIs | `v3.sg.media-imdb.com`, `caching.graphql.imdb.com`, `api.themoviedb.org`, `api.tvmaze.com`, `www.googleapis.com`, `openlibrary.org`, `covers.openlibrary.org`, `id.twitch.tv`, `api.igdb.com`, `musicbrainz.org`, `itunes.apple.com`, `howlongtobeat.com` |
+| Imagens (mostrar e baixar capas) | `m.media-amazon.com`, `image.tmdb.org`, `static.tvmaze.com`, `books.google.com`, `books.googleusercontent.com`, `images.igdb.com`, `covers.openlibrary.org`, `coverartarchive.org`, `archive.org` e qualquer host terminado em `.archive.org`, `is1-ssl.mzstatic.com` a `is5-ssl.mzstatic.com` |
 
 - A rede só é usada quando um comando roda: busca, lista de temporadas, consulta da capa e da lista de faixas de um álbum escolhido, diretores de um filme escolhido, tempo estimado de um jogo do backlog (no formulário e no **Atualizar tempo estimado**), edições e faixas no **Atualizar faixas do álbum**, título do país (no formulário e no **Atualizar aliases da nota atual**, só com um país configurado), capas mostradas no modal e download de capa. Carregar o plugin não faz nenhuma requisição.
 - O modal só mostra imagens `https://` dos hosts de imagem, sem enviar referrer. A exceção é a capa **Atual** do **Trocar capa**: ela é mostrada de onde a nota aponta (qualquer `https://`), só para exibir. Downloads continuam limitados aos hosts de imagem.
 - A lista vale para cada endereço que o plugin pede. Os redirecionamentos, o Obsidian segue sozinho: o `requestUrl` roda no processo principal com `redirect: "follow"`, e um plugin não vê nem interrompe os saltos. O `<img>` também segue. Por isso os saltos não passam pela lista um a um. As cadeias conhecidas terminam em hosts da lista: as capas do Open Library redirecionam para `archive.org`, e as do Cover Art Archive para `archive.org` e depois para um servidor de armazenamento com nome variável (`ia800123.us.archive.org`, `dn720706.ca.archive.org`), aceito pelo sufixo `.archive.org`, que vale só para imagens. O plugin nunca pede uma URL tirada de um redirecionamento.
-- Cada fonte recebe o texto da busca. Na consulta da capa de um álbum do MusicBrainz, o Cover Art Archive recebe o id do álbum e, sem capa lá, o iTunes recebe artista e título. Para as faixas, o MusicBrainz recebe o id do álbum e o da edição, e o iTunes o id do álbum na loja. O iTunes recebe também o país da loja, tirado do idioma do Obsidian. O MusicBrainz e o Cover Art Archive recebem o `User-Agent` com a versão do plugin e `https://laerciorios.com`. A chave do Google Books vai para `www.googleapis.com`; o client id e o client secret da Twitch vão para `id.twitch.tv`, que devolve o token usado em `api.igdb.com`.
-- Diretores: o IMDb recebe o id do filme escolhido, sem país nem idioma.
-- Título do país: o IMDb recebe o id do filme, o país e o idioma; o TVmaze, o id da série; a IGDB, o id do jogo.
+- Cada fonte recebe o texto da busca. Na consulta da capa de um álbum do MusicBrainz, o Cover Art Archive recebe o id do álbum e, sem capa lá, o iTunes recebe artista e título. Para as faixas, o MusicBrainz recebe o id do álbum e o da edição, e o iTunes o id do álbum na loja. O iTunes recebe também o país da loja, tirado do idioma do Obsidian. O MusicBrainz e o Cover Art Archive recebem o `User-Agent` com a versão do plugin e `https://laerciorios.com`. A chave do Google Books vai para `www.googleapis.com`, e a do TMDB para `api.themoviedb.org` (no parâmetro `api_key` ou no cabeçalho `Authorization`); o client id e o client secret da Twitch vão para `id.twitch.tv`, que devolve o token usado em `api.igdb.com`.
+- Diretores: o IMDb recebe o id do filme escolhido, sem país nem idioma; o TMDB, o id do filme, na consulta de detalhes.
+- Título do país: o IMDb recebe o id do filme, o país e o idioma; o TMDB, só o id do filme (a mesma consulta de detalhes traz todas as traduções, e o país é escolhido na resposta); o TVmaze, o id da série; a IGDB, o id do jogo.
 - **API GraphQL do IMDb** (`caching.graphql.imdb.com`): é a API que o próprio imdb.com usa, sem chave. Ela responde 403 sem os cabeçalhos `Origin: https://www.imdb.com` e `Referer: https://www.imdb.com/`, então o plugin os envia (o `User-Agent` é o do Obsidian). Cada resposta traz um aviso de que o uso público, comercial ou não pessoal dos dados não é permitido, e de que o uso limitado e não comercial segue as regras do IMDb ([Can I use IMDb data in my software?](https://help.imdb.com/article/imdb/general-information/can-i-use-imdb-data-in-my-software/G5JTRESSHJBBHTGX)). O plugin é para uso pessoal e faz no máximo duas consultas por filme cadastrado (diretores e título do país) e uma por nota atualizada; não use essa parte num contexto comercial. A API não é documentada e pode mudar: se ela falhar, a nota sai só com o título e sem diretor.
+- **TMDB** (`api.themoviedb.org`): API documentada, gratuita para uso não comercial com atribuição; o aviso que o TMDB pede fica em **Créditos**, nas configurações. A busca recebe o texto e é sempre em inglês (`language=en-US`), sem títulos adultos. São no máximo duas consultas por filme cadastrado (a busca e os detalhes).
 - **HowLongToBeat** (`howlongtobeat.com`): o site não tem API pública. O plugin faz o que a própria página de busca faz: pede um token em `/api/search/site/init` e busca em `POST /api/search/site` com ele, mandando `Origin` e `Referer` do site. O site recebe o título do jogo. O token fica só em memória, por 10 minutos ou até um 403. Se o endereço da busca mudar, o plugin o procura nos scripts da página inicial. Tudo isso fica em `src/providers/hltb-session.ts`: quando o site mudar de novo, é o único arquivo a mexer. Se a busca falhar, `estimated_hours` fica vazio e editável.
 - O token do IGDB fica só em memória: é renovado antes de expirar ou depois de um 401, e nunca é gravado.
 - Sem telemetria.
@@ -440,7 +455,7 @@ O plugin também guarda no `data.json` o último tipo buscado (`lastKind`), para
 
 A interface segue o idioma do Obsidian (**Settings → General → Language**). Há inglês e português (Brasil). Outros idiomas usam inglês. Em inglês, os comandos são **Add to catalog**, **Change cover**, **Mark as finished**, **Update album tracks**, **Update aliases of the current note** e **New run (replay / rewatch / reread)**. Na lista de países, os nomes vêm do `Intl` do sistema, no idioma da interface.
 
-Os valores gravados nas notas são dados e não são traduzidos: `kind` (o formulário mostra "Álbum" e grava `album`), `status` (o formulário mostra "Em andamento" e grava `in-progress`), `tags`, `tracks`, os aliases (o título do país vem como a fonte escreve) e o texto da nota de referência (`Leitura:`, **Resumo**, **Notas pessoais** e os aliases `referência` e `leitura`). Nomes das fontes (IMDb, TVmaze, Open Library, Google Books, IGDB, MusicBrainz, iTunes, Cover Art Archive) e os títulos das faixas também ficam como estão. O histórico também é dado: `## Histórico` e as linhas (`nota 10`, `42,7 h`, a vírgula decimal) seguem o formato do vault em qualquer idioma. A exceção são os títulos da lista de faixas: `## Faixas` e `### Disco N` são escritos no idioma do Obsidian quando a nota é criada ou atualizada (`## Tracks` e `### Disc N` em inglês).
+Os valores gravados nas notas são dados e não são traduzidos: `kind` (o formulário mostra "Álbum" e grava `album`), `status` (o formulário mostra "Em andamento" e grava `in-progress`), `tags`, `tracks`, os aliases (o título do país vem como a fonte escreve) e o texto da nota de referência (`Leitura:`, **Resumo**, **Notas pessoais** e os aliases `referência` e `leitura`). Nomes das fontes (IMDb, TMDB, TVmaze, Open Library, Google Books, IGDB, MusicBrainz, iTunes, Cover Art Archive) e os títulos das faixas também ficam como estão. O histórico também é dado: `## Histórico` e as linhas (`nota 10`, `42,7 h`, a vírgula decimal) seguem o formato do vault em qualquer idioma. A exceção são os títulos da lista de faixas: `## Faixas` e `### Disco N` são escritos no idioma do Obsidian quando a nota é criada ou atualizada (`## Tracks` e `### Disc N` em inglês).
 
 Um idioma novo é um arquivo novo em `src/i18n/`, com todas as chaves de `src/i18n/en.ts`, mais uma entrada em `src/i18n/index.ts`.
 
@@ -451,10 +466,10 @@ Um idioma novo é um arquivo novo em `src/i18n/`, com todas as chaves de `src/i1
 | `src/main.ts` | Carrega as configurações, cria as fontes e registra os comandos e a aba de configurações. |
 | `src/constants.ts` | Tipos, status, ordem das chaves por tipo, pasta padrão, hosts permitidos e textos da nota de referência. |
 | `src/providers/http.ts` | O único módulo que acessa a rede: `requestUrl`, só `https://`, só hosts da lista. |
-| `src/providers/imdb.ts`, `tvmaze.ts`, `open-library.ts`, `google-books.ts`, `igdb.ts`, `musicbrainz.ts`, `itunes.ts` | Uma fonte por arquivo: monta a requisição e converte a resposta em resultados. O MusicBrainz também completa o resultado escolhido (`resolve`: capa no Cover Art Archive ou no iTunes), e o IMDb busca os diretores do filme escolhido (`directors`). |
+| `src/providers/imdb.ts`, `tmdb.ts`, `tvmaze.ts`, `open-library.ts`, `google-books.ts`, `igdb.ts`, `musicbrainz.ts`, `itunes.ts` | Uma fonte por arquivo: monta a requisição e converte a resposta em resultados. O MusicBrainz também completa o resultado escolhido (`resolve`: capa no Cover Art Archive ou no iTunes), e o IMDb e o TMDB buscam os diretores do filme escolhido (`directors`). |
 | `src/providers/hltb.ts`, `hltb-session.ts` | HowLongToBeat: `hltb.ts` monta a busca, lê a resposta, escolhe o jogo e arredonda as horas; `hltb-session.ts` guarda a parte frágil (endereço da busca e token). `src/modal/estimate-field.ts` é o campo do formulário e `update-estimate.ts` o comando. |
 | `src/providers/guards.ts`, `results.ts`, `errors.ts` | Leitura defensiva do JSON, helpers comuns, erros e suas mensagens. |
-| `src/providers/localized-title.ts`, `settle.ts` | Título do país configurado (`localizedTitle` de IMDb, TVmaze e IGDB) com tempo-limite, sem nunca falhar; respostas guardadas por 10 minutos. |
+| `src/providers/localized-title.ts`, `settle.ts` | Título do país configurado (`localizedTitle` de IMDb, TMDB, TVmaze e IGDB) com tempo-limite, sem nunca falhar; respostas guardadas por 10 minutos. |
 | `src/modal/catalog-modal.ts` | Modal único com os passos busca → capa e faixas (álbuns) ou diretores (filmes) → temporada → confirmação, e busca → faixas no **Atualizar faixas do álbum**. Guarda o estado que sobrevive ao **Voltar**, inclusive os resultados já completados, as listas de faixas, os diretores e as edições. |
 | `src/modal/resolve-step.ts` | "Procurando capa e faixas…" ou "Procurando os diretores…" entre a escolha e o formulário (capa e faixas ao mesmo tempo; diretores com tempo-limite); descarta as respostas se você sair do passo ou fechar o modal. |
 | `src/modal/tracks-step.ts` | Último passo do **Atualizar faixas do álbum**: edição, lista de faixas e a troca da seção com `vault.process`. |
@@ -475,7 +490,7 @@ Um idioma novo é um arquivo novo em `src/i18n/`, com todas as chaves de `src/i1
 | `src/catalog/markdown.ts` | Linhas e títulos das seções que o plugin escreve (`## Faixas`, `## Histórico`), fora de blocos de código. |
 | `src/catalog/cover-download.ts`, `reference-note.ts` | Download da capa para os anexos; nota de referência do livro técnico. |
 | `src/catalog/updates.ts`, `catalog-note.ts` | **Trocar capa**, **Terminei**, **Atualizar aliases** e **Novo registro** via `processFrontMatter` (e `vault.process` para a linha do histórico); leitura de uma nota do catálogo. |
-| `test/` | Testes de unidade (`pnpm --filter media-catalog test`): resposta do IMDb (título do país e diretores), o `author` dos filmes (formulário, frontmatter, nome e duplicatas), akas do TVmaze, localizações da IGDB, regra dos aliases e a opção do país, linha e seção do histórico, `finished_dates` e propriedades do **Novo registro** e do **Terminei**, pastas por tipo e de série, nome único no vault e duplicatas nas subpastas. |
+| `test/` | Testes de unidade (`pnpm --filter media-catalog test`): resposta do IMDb (título do país e diretores), busca, diretores, título do país e chave do TMDB, a opção da fonte de filmes, o `author` dos filmes (formulário, frontmatter, nome e duplicatas), akas do TVmaze, localizações da IGDB, regra dos aliases e a opção do país, linha e seção do histórico, `finished_dates` e propriedades do **Novo registro** e do **Terminei**, pastas por tipo e de série, nome único no vault e duplicatas nas subpastas. |
 | `src/ui/` | Peças do modal: card de resultado, capa com placeholder, capa atual da nota, botões de pôster, lista com teclado, estados de carregando, vazio e erro, linhas de formulário, lista de faixas e rótulo das edições. |
 | `src/settings/` | Configurações declarativas do Obsidian 1.13, normalização do `data.json` e linhas de segredo com `SecretComponent`. |
 | `src/i18n/` | Catálogos de texto da interface (inglês e português). |
@@ -513,11 +528,11 @@ Requer Obsidian 1.13.0 ou superior, por causa das configurações declarativas.
 - Os redirecionamentos não passam pela lista de hosts um a um (ver **Rede e privacidade**).
 - Álbuns não guardam o tipo (álbum ou EP) na nota. O número de faixas só vai para a nota com **Propriedade com o número de faixas** ligada, na criação; **Atualizar faixas do álbum** não atualiza `tracks`.
 - A lista de faixas de uma nota nova é a da edição representativa do MusicBrainz, que pode não ser a que você ouviu. Troque a edição com **Atualizar faixas do álbum**.
-- O título do país depende de cada fonte: os nomes do TVmaze são da comunidade, a IGDB só tem algumas regiões, e a API do IMDb não é documentada. **Atualizar aliases da nota atual** nunca apaga um alias, então um título de país que ficou errado sai à mão.
+- O título do país depende de cada fonte: os nomes do TVmaze são da comunidade, a IGDB só tem algumas regiões, a API do IMDb não é documentada, e o TMDB só tem o título de um país quando alguém cadastrou a tradução dele. **Atualizar aliases da nota atual** nunca apaga um alias, então um título de país que ficou errado sai à mão.
 - **Atualizar faixas do álbum** substitui tudo entre `## Faixas` e o próximo título de nível 1 ou 2: um comentário seu escrito dentro da seção, sem título próprio, é substituído junto. Num template sem `## Impressões`, a seção vem no começo do corpo; se o texto seguinte do template não começar com um título `#` ou `##`, ele fica dentro da seção e seria trocado numa atualização.
 - A seção é reescrita no idioma atual do Obsidian: uma nota com `## Tracks` passa a ter `## Faixas` quando atualizada em português.
 - **Terminei**, **Trocar capa** e a limpeza do `reference` quando a nota de referência falha usam `processFrontMatter`, que reescreve o YAML no estilo do Obsidian: aspas e valores vazios podem mudar de formato. O Bases lê os dois.
 - Só os tipos `movie`, `series`, `game`, `book` e `album`. Notas com outro `kind` não ativam **Trocar capa** nem **Terminei**; **Atualizar faixas do álbum** só aparece com `kind: album`.
-- O diretor vem da linha "Director" do IMDb, que inclui diretores não creditados. Ajuste no formulário quando quiser só os creditados.
+- O diretor vem da linha "Director" do IMDb, que inclui diretores não creditados, ou da equipe com a função "Director" no TMDB. Ajuste no formulário quando quiser só os creditados.
 - Filmes cadastrados antes da 0.6.0 não ganham `author` sozinhos: nenhum comando preenche o diretor numa nota que já existe.
 - Sem ícone na ribbon: os comandos ficam na paleta (ou em atalhos definidos por você).

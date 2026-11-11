@@ -2,7 +2,7 @@ import type { App } from 'obsidian';
 import { frontmatterOf, textOf } from '../catalog/catalog-note';
 import { seriesName } from '../catalog/series-title';
 import { slugify } from '../catalog/slug';
-import { ALBUM_SOURCES, BOOK_SOURCES, MIN_QUERY_LENGTH } from '../constants';
+import { ALBUM_SOURCES, BOOK_SOURCES, MIN_QUERY_LENGTH, MOVIE_SOURCES } from '../constants';
 import { providersFor } from '../providers';
 import type { CatalogContext, CatalogNoteInfo, CatalogSettings, MediaKind, Provider, ProviderId, SearchResult } from '../types';
 import { noteOf } from './steps';
@@ -51,26 +51,36 @@ export function coverQuery(app: App, note: CatalogNoteInfo): string {
 	return artist && slugify(artist) !== slugify(note.title) ? `${note.title} ${artist}` : note.title;
 }
 
-/** Source a kind starts on: books and albums remember the one picked last (settings); others have one. */
+/** Source a kind starts on: movies, books and albums remember the one picked last (settings); others have one. */
 export function preferredSource(settings: CatalogSettings, kind: MediaKind): ProviderId | null {
+	if (kind === 'movie') return settings.movieSource;
 	if (kind === 'book') return settings.bookSource;
 	if (kind === 'album') return settings.albumSource;
 	return null;
 }
 
-/** Remembers the source picked for books or albums. False when nothing changed (another kind, the same source). */
+/** `id` when it is one of `sources` and not the current one, else null. */
+function newSource<T extends string>(sources: readonly T[], id: ProviderId, current: T): T | null {
+	const source = sources.find((candidate) => candidate === id);
+	return source !== undefined && source !== current ? source : null;
+}
+
+/** Remembers the source picked for movies, books or albums. False when nothing changed (another kind, the same source). */
 export function rememberSource(settings: CatalogSettings, kind: MediaKind, id: ProviderId): boolean {
+	if (kind === 'movie') {
+		const source = newSource(MOVIE_SOURCES, id, settings.movieSource);
+		if (source) settings.movieSource = source;
+		return source !== null;
+	}
 	if (kind === 'book') {
-		const source = BOOK_SOURCES.find((candidate) => candidate === id);
-		if (!source || source === settings.bookSource) return false;
-		settings.bookSource = source;
-		return true;
+		const source = newSource(BOOK_SOURCES, id, settings.bookSource);
+		if (source) settings.bookSource = source;
+		return source !== null;
 	}
 	if (kind === 'album') {
-		const source = ALBUM_SOURCES.find((candidate) => candidate === id);
-		if (!source || source === settings.albumSource) return false;
-		settings.albumSource = source;
-		return true;
+		const source = newSource(ALBUM_SOURCES, id, settings.albumSource);
+		if (source) settings.albumSource = source;
+		return source !== null;
 	}
 	return false;
 }

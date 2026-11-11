@@ -1,4 +1,4 @@
-import { ALBUM_SOURCES, BOOK_SOURCES, CATALOG_STATUSES, HLTB_MEASURES } from '../constants';
+import { ALBUM_SOURCES, BOOK_SOURCES, CATALOG_STATUSES, HLTB_MEASURES, MOVIE_SOURCES } from '../constants';
 import type { CatalogSettings } from '../types';
 import { aliasCountry, backlogFolder, catalogFolder, flag, oneOf, text, vaultPath } from './settings';
 
@@ -16,6 +16,7 @@ export const CONTROL_KEYS = [
 	'addSourceLink',
 	'defaultStatus',
 	'downloadCovers',
+	'movieSource',
 	'bookSource',
 	'albumSource',
 	'albumIncludeEps',
@@ -59,6 +60,9 @@ const WRITERS: { [K in ControlKey]: (settings: CatalogSettings, value: unknown) 
 	},
 	downloadCovers: (settings, value) => {
 		settings.downloadCovers = flag(value, settings.downloadCovers);
+	},
+	movieSource: (settings, value) => {
+		settings.movieSource = oneOf(value, MOVIE_SOURCES, settings.movieSource);
 	},
 	bookSource: (settings, value) => {
 		settings.bookSource = oneOf(value, BOOK_SOURCES, settings.bookSource);

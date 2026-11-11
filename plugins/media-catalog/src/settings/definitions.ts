@@ -1,12 +1,16 @@
 import type { App, SettingDefinitionItem, TFile } from 'obsidian';
 import { BACKLOG_TAG, CATALOG_STATUSES, CATALOG_TAG, DEFAULT_BACKLOG_FOLDER, HLTB_MEASURES, DEFAULT_FOLDER, DEFAULT_TEMPLATE_NAME, IMPRESSIONS_HEADING } from '../constants';
 import { t } from '../i18n';
-import type { AlbumSource, BookSource, CatalogSettings } from '../types';
+import type { AlbumSource, BookSource, CatalogSettings, MovieSource } from '../types';
 import { countriesByName } from '../ui/countries';
 import type { ControlKey } from './bindings';
 import { secretRow } from './secrets';
 
 /** Brand names, shown as they are in every language. */
+const MOVIE_SOURCE_NAMES: Record<MovieSource, string> = {
+	imdb: 'IMDb',
+	tmdb: 'TMDB',
+};
 const BOOK_SOURCE_NAMES: Record<BookSource, string> = {
 	'open-library': 'Open Library',
 	'google-books': 'Google Books',
@@ -109,6 +113,11 @@ export function settingDefinitions(context: DefinitionContext): SettingDefinitio
 			heading: t('settings.sources.heading'),
 			items: [
 				{
+					name: t('settings.movieSource.name'),
+					desc: t('settings.movieSource.desc'),
+					control: { type: 'dropdown', key: 'movieSource', options: MOVIE_SOURCE_NAMES },
+				},
+				{
 					name: t('settings.bookSource.name'),
 					desc: t('settings.bookSource.desc'),
 					control: { type: 'dropdown', key: 'bookSource', options: BOOK_SOURCE_NAMES },
@@ -180,7 +189,19 @@ export function settingDefinitions(context: DefinitionContext): SettingDefinitio
 					name: t('settings.googleBooksKey.name'),
 					desc: t('settings.googleBooksKey.desc'),
 				}),
+				secretRow({
+					...secret,
+					key: 'tmdbApiKey',
+					name: t('settings.tmdbKey.name'),
+					desc: t('settings.tmdbKey.desc'),
+				}),
 			],
+		},
+		{
+			// TMDB asks for this notice in an About or Credits section.
+			type: 'group',
+			heading: t('settings.credits.heading'),
+			items: [{ name: MOVIE_SOURCE_NAMES.tmdb, desc: t('settings.credits.tmdb') }],
 		},
 	];
 }

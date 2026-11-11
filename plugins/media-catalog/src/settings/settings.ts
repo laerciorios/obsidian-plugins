@@ -11,6 +11,7 @@ import {
 	DEFAULT_HLTB_MEASURE,
 	HLTB_MEASURES,
 	KINDS,
+	MOVIE_SOURCES,
 } from '../constants';
 import type { AliasCountry } from '../constants';
 import { isRecord } from '../providers/guards';
@@ -32,6 +33,7 @@ export function defaultSettings(): CatalogSettings {
 		addSourceLink: true,
 		defaultStatus: 'in-progress',
 		downloadCovers: false,
+		movieSource: 'imdb',
 		bookSource: 'open-library',
 		albumSource: 'musicbrainz',
 		albumIncludeEps: true,
@@ -45,6 +47,7 @@ export function defaultSettings(): CatalogSettings {
 		igdbClientId: '',
 		igdbClientSecret: '',
 		googleBooksApiKey: '',
+		tmdbApiKey: '',
 	};
 }
 
@@ -115,6 +118,7 @@ export function normalizeSettings(raw: unknown): CatalogSettings {
 		// Before the backlog folder, "backlog" was a status of the form: it becomes the default again.
 		defaultStatus: oneOf(raw.defaultStatus, CATALOG_STATUSES, defaults.defaultStatus),
 		downloadCovers: flag(raw.downloadCovers, defaults.downloadCovers),
+		movieSource: oneOf(raw.movieSource, MOVIE_SOURCES, defaults.movieSource),
 		bookSource: oneOf(raw.bookSource, BOOK_SOURCES, defaults.bookSource),
 		albumSource: oneOf(raw.albumSource, ALBUM_SOURCES, defaults.albumSource),
 		albumIncludeEps: flag(raw.albumIncludeEps, defaults.albumIncludeEps),
@@ -128,5 +132,6 @@ export function normalizeSettings(raw: unknown): CatalogSettings {
 		igdbClientId: text(raw.igdbClientId, defaults.igdbClientId),
 		igdbClientSecret: text(raw.igdbClientSecret, defaults.igdbClientSecret),
 		googleBooksApiKey: text(raw.googleBooksApiKey, defaults.googleBooksApiKey),
+		tmdbApiKey: text(raw.tmdbApiKey, defaults.tmdbApiKey),
 	};
 }

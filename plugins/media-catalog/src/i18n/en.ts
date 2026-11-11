@@ -276,6 +276,9 @@ export const en = {
 	'settings.downloadCovers.desc':
 		'Pre-selects "Download to attachments" in the form. The file is saved as <note>-cover.<ext> in the attachments folder.',
 	'settings.sources.heading': 'Sources',
+	'settings.movieSource.name': 'Movie source',
+	'settings.movieSource.desc':
+		'Source selected first when searching movies. IMDb needs no key, but its API is not public and may change; TMDB, the database behind Letterboxd, has a documented API and needs a free key.',
 	'settings.bookSource.name': 'Book source',
 	'settings.bookSource.desc':
 		'Source selected first when searching books. Open Library needs no key and gives the first publication year; Google Books finds more editions in Portuguese but needs a key.',
@@ -304,6 +307,11 @@ export const en = {
 	'settings.igdbClientSecret.desc': 'Pick the secret that holds the client secret of the same Twitch app.',
 	'settings.googleBooksKey.name': 'Google Books key',
 	'settings.googleBooksKey.desc': 'Only for the Google Books source. Free: enable the Books API in the Google Cloud console.',
+	'settings.tmdbKey.name': 'TMDB key',
+	'settings.tmdbKey.desc':
+		'Only for the TMDB source. Free for personal use: on themoviedb.org, open Settings, API, and pick the secret that holds the API key or the API read access token.',
+	'settings.credits.heading': 'Credits',
+	'settings.credits.tmdb': 'This product uses the TMDB API but is not endorsed or certified by TMDB.',
 
 	// ---- note text (written into new notes, in the app language) -----------
 	'note.tracks.heading': 'Tracks',
