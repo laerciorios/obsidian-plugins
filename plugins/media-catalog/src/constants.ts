@@ -257,4 +257,5 @@ export const CLS = {
 	tracklist: 'mc-tracklist',
 	tracklistDisc: 'mc-tracklist-disc',
 	tracklistTime: 'mc-tracklist-time',
+	creditsLogo: 'mc-credits-logo',
 } as const;

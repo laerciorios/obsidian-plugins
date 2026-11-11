@@ -418,6 +418,15 @@ body:not(.is-phone) .mc-modal {
 	margin-top: var(--size-4-2);
 }
 
+/* ---- settings: credits -------------------------------------------------- */
+
+/* TMDB's logo keeps its own colors (its terms forbid recoloring). */
+.mc-credits-logo {
+	display: block;
+	height: var(--size-4-4);
+	width: auto;
+}
+
 /* ---- narrow screens ----------------------------------------------------- */
 
 @media (max-width: 500px) {

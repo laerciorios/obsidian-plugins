@@ -426,7 +426,7 @@ A nota do catálogo recebe `reference: "[[1 - Knowledge/Software Development/_Re
 | Chave do Google Books | vazio | Segredo com a chave da Books API. |
 | Chave do TMDB | vazio | Segredo com a API key ou o API read access token do TMDB. |
 
-Em **Créditos**, as configurações mostram o aviso que o TMDB pede a quem usa a API.
+Em **Créditos**, as configurações mostram o aviso e o logo que o TMDB pede a quem usa a API. O logo é o SVG oficial do TMDB, embutido no plugin (nenhuma requisição), com as cores dele: os termos não permitem trocar as cores pelas do tema.
 
 O plugin também guarda no `data.json` o último tipo buscado (`lastKind`), para reabrir o modal nele.
 
@@ -446,7 +446,7 @@ O plugin também guarda no `data.json` o último tipo buscado (`lastKind`), para
 - Diretores: o IMDb recebe o id do filme escolhido, sem país nem idioma; o TMDB, o id do filme, na consulta de detalhes.
 - Título do país: o IMDb recebe o id do filme, o país e o idioma; o TMDB, só o id do filme (a mesma consulta de detalhes traz todas as traduções, e o país é escolhido na resposta); o TVmaze, o id da série; a IGDB, o id do jogo.
 - **API GraphQL do IMDb** (`caching.graphql.imdb.com`): é a API que o próprio imdb.com usa, sem chave. Ela responde 403 sem os cabeçalhos `Origin: https://www.imdb.com` e `Referer: https://www.imdb.com/`, então o plugin os envia (o `User-Agent` é o do Obsidian). Cada resposta traz um aviso de que o uso público, comercial ou não pessoal dos dados não é permitido, e de que o uso limitado e não comercial segue as regras do IMDb ([Can I use IMDb data in my software?](https://help.imdb.com/article/imdb/general-information/can-i-use-imdb-data-in-my-software/G5JTRESSHJBBHTGX)). O plugin é para uso pessoal e faz no máximo duas consultas por filme cadastrado (diretores e título do país) e uma por nota atualizada; não use essa parte num contexto comercial. A API não é documentada e pode mudar: se ela falhar, a nota sai só com o título e sem diretor.
-- **TMDB** (`api.themoviedb.org`): API documentada, gratuita para uso não comercial com atribuição; o aviso que o TMDB pede fica em **Créditos**, nas configurações. A busca recebe o texto e é sempre em inglês (`language=en-US`), sem títulos adultos. São no máximo duas consultas por filme cadastrado (a busca e os detalhes).
+- **TMDB** (`api.themoviedb.org`): API documentada, gratuita para uso não comercial com atribuição; o aviso e o logo que o TMDB pede ficam em **Créditos**, nas configurações. A busca recebe o texto e é sempre em inglês (`language=en-US`), sem títulos adultos. São no máximo duas consultas por filme cadastrado (a busca e os detalhes).
 - **HowLongToBeat** (`howlongtobeat.com`): o site não tem API pública. O plugin faz o que a própria página de busca faz: pede um token em `/api/search/site/init` e busca em `POST /api/search/site` com ele, mandando `Origin` e `Referer` do site. O site recebe o título do jogo. O token fica só em memória, por 10 minutos ou até um 403. Se o endereço da busca mudar, o plugin o procura nos scripts da página inicial. Tudo isso fica em `src/providers/hltb-session.ts`: quando o site mudar de novo, é o único arquivo a mexer. Se a busca falhar, `estimated_hours` fica vazio e editável.
 - O token do IGDB fica só em memória: é renovado antes de expirar ou depois de um 401, e nunca é gravado.
 - Sem telemetria.

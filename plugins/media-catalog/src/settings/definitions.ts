@@ -1,10 +1,11 @@
 import type { App, SettingDefinitionItem, TFile } from 'obsidian';
-import { BACKLOG_TAG, CATALOG_STATUSES, CATALOG_TAG, DEFAULT_BACKLOG_FOLDER, HLTB_MEASURES, DEFAULT_FOLDER, DEFAULT_TEMPLATE_NAME, IMPRESSIONS_HEADING } from '../constants';
+import { BACKLOG_TAG, CATALOG_STATUSES, CLS, CATALOG_TAG, DEFAULT_BACKLOG_FOLDER, HLTB_MEASURES, DEFAULT_FOLDER, DEFAULT_TEMPLATE_NAME, IMPRESSIONS_HEADING } from '../constants';
 import { t } from '../i18n';
 import type { AlbumSource, BookSource, CatalogSettings, MovieSource } from '../types';
 import { countriesByName } from '../ui/countries';
 import type { ControlKey } from './bindings';
 import { secretRow } from './secrets';
+import { TMDB_LOGO_URL } from './tmdb-logo';
 
 /** Brand names, shown as they are in every language. */
 const MOVIE_SOURCE_NAMES: Record<MovieSource, string> = {
@@ -198,10 +199,21 @@ export function settingDefinitions(context: DefinitionContext): SettingDefinitio
 			],
 		},
 		{
-			// TMDB asks for this notice in an About or Credits section.
+			// TMDB asks for this notice and its logo in an About or Credits section.
 			type: 'group',
 			heading: t('settings.credits.heading'),
-			items: [{ name: MOVIE_SOURCE_NAMES.tmdb, desc: t('settings.credits.tmdb') }],
+			items: [
+				{
+					name: MOVIE_SOURCE_NAMES.tmdb,
+					desc: t('settings.credits.tmdb'),
+					render: (setting) => {
+						setting.controlEl.createEl('img', {
+							cls: CLS.creditsLogo,
+							attr: { src: TMDB_LOGO_URL, alt: 'The Movie Database (TMDB)' },
+						});
+					},
+				},
+			],
 		},
 	];
 }
