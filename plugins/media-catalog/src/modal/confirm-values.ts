@@ -148,6 +148,14 @@ export function coverUrlOf({ result, season }: ConfirmInput): string | null {
 	return season?.coverUrl ?? result.coverUrl ?? null;
 }
 
+/**
+ * Whether the cover is the poster of the whole series, not an image of the
+ * season: the seasons that use it share one downloaded file (see downloadCover).
+ */
+export function isSeriesPoster({ result, season }: Pick<ConfirmInput, 'result' | 'season'>, url: string | null): boolean {
+	return result.kind === 'series' && season !== null && url !== null && url === result.coverUrl;
+}
+
 /** A poster the user may pick for the note. */
 export interface CoverOption {
 	url: string;

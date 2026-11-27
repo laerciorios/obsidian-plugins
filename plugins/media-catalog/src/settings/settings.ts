@@ -1,3 +1,4 @@
+import { DEFAULT_COVERS_SUBFOLDER, cleanFolder, hasHiddenPart } from '@obsidian-plugins/covers';
 import { normalizePath } from 'obsidian';
 import {
 	ALBUM_SOURCES,
@@ -33,6 +34,7 @@ export function defaultSettings(): CatalogSettings {
 		addSourceLink: true,
 		defaultStatus: 'in-progress',
 		downloadCovers: false,
+		coversFolder: DEFAULT_COVERS_SUBFOLDER,
 		movieSource: 'imdb',
 		bookSource: 'open-library',
 		albumSource: 'musicbrainz',
@@ -89,6 +91,12 @@ export function backlogFolder(value: unknown, fallback: string): string {
 	return vaultPath(value, fallback) || DEFAULT_BACKLOG_FOLDER;
 }
 
+/** Subfolder of the attachments folder: "/Covers/" → "Covers"; "" is the attachments folder itself. Hidden folders keep the fallback. */
+export function subfolder(value: unknown, fallback: string): string {
+	if (typeof value !== 'string' || hasHiddenPart(value)) return fallback;
+	return cleanFolder(value);
+}
+
 /**
  * Tags of a tags setting: split on commas and spaces, without a leading
  * "#", repeats (case ignored) dropped. Nothing left: `fallback`.
@@ -118,6 +126,7 @@ export function normalizeSettings(raw: unknown): CatalogSettings {
 		// Before the backlog folder, "backlog" was a status of the form: it becomes the default again.
 		defaultStatus: oneOf(raw.defaultStatus, CATALOG_STATUSES, defaults.defaultStatus),
 		downloadCovers: flag(raw.downloadCovers, defaults.downloadCovers),
+		coversFolder: subfolder(raw.coversFolder, defaults.coversFolder),
 		movieSource: oneOf(raw.movieSource, MOVIE_SOURCES, defaults.movieSource),
 		bookSource: oneOf(raw.bookSource, BOOK_SOURCES, defaults.bookSource),
 		albumSource: oneOf(raw.albumSource, ALBUM_SOURCES, defaults.albumSource),

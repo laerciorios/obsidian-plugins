@@ -51,7 +51,7 @@ export function catalogEntries(draft: CatalogDraft, resolved: ResolvedValues): Y
 	const values: Record<FrontmatterKey, YamlValue> = {
 		kind: yaml.plain(draft.kind),
 		title: yaml.quoted(noteTitle(draft.kind, draft.title, draft.season)),
-		aliases: yaml.quotedList(noteAliases(draft.kind, draft.title, draft.season, draft.localizedTitle)),
+		aliases: yaml.quotedList(noteAliases(draft.kind, draft.title, draft.season, draft.localizedTitle, draft.aliasCountry ?? '')),
 		author: yaml.quoted(draft.author.trim()),
 		season: yaml.number(draft.season),
 		episodes: yaml.number(draft.episodes),

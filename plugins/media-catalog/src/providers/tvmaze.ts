@@ -2,13 +2,18 @@ import type { AliasCountry } from '../constants';
 import type { SearchResult, SeasonInfo, SeasonProvider } from '../types';
 import { isRecord, num, records, str, yearOf } from './guards';
 import { getJson } from './http';
+import { imdbLocalizedTitle, isImdbId } from './imdb';
+import { tmdbGet, tmdbShowTitle } from './tmdb';
 import { cleanQuery, finalize, imageUrl } from './results';
 
 /**
  * Series from TVmaze (no key; limit of 20 calls per 10 s). A search is one call;
  * the season list is one call plus, only for seasons whose `episodeOrder` is
  * null (usually the one still airing), the calls that count their episodes.
- * The name of the show in a country is one call to its akas.
+ * The name of the show in a country is one call to its akas; when TVmaze
+ * has none for that country (most shows), IMDb is asked by the show's IMDb
+ * id (`externals.imdb`), as for movies, and then TMDB by the same id when its
+ * key is set.
  */
 
 const API = 'https://api.tvmaze.com';
@@ -41,6 +46,13 @@ function channelName(show: Record<string, unknown>): string | undefined {
 	return channel ? str(channel.name) : undefined;
 }
 
+/** `externals.imdb` of a show ("tt0903747"), when it is an IMDb title id. */
+export function imdbIdOf(show: unknown): string | undefined {
+	const externals = isRecord(show) && isRecord(show.externals) ? show.externals : null;
+	const id = externals ? str(externals.imdb) : undefined;
+	return isImdbId(id) ? id : undefined;
+}
+
 export function parseShows(json: unknown): SearchResult[] {
 	const results: SearchResult[] = [];
 	for (const entry of records(json)) {
@@ -49,6 +61,7 @@ export function parseShows(json: unknown): SearchResult[] {
 		const title = show ? str(show.name) : undefined;
 		if (!show || id === undefined || !title) continue;
 		const meta = [channelName(show), yearRange(show)].filter((part) => part !== undefined);
+		const imdbId = imdbIdOf(show);
 		results.push({
 			provider: 'tvmaze',
 			externalId: String(id),
@@ -58,6 +71,7 @@ export function parseShows(json: unknown): SearchResult[] {
 			subtitle: meta.length > 0 ? meta.join(' · ') : undefined,
 			...poster(show.image),
 			sourceUrl: `https://www.tvmaze.com/shows/${id}`,
+			details: imdbId ? { imdbId } : undefined,
 		});
 	}
 	return finalize(results);
@@ -140,7 +154,28 @@ export function parseAkas(json: unknown, country: string): string | null {
 	return null;
 }
 
-export function createTvmaze(): SeasonProvider {
+/**
+ * The first title the lookups give, asked one after the other. A lookup that
+ * fails is skipped; when none gives a title, the first failure is thrown (so
+ * the answer is not kept and is asked again), else null.
+ */
+export async function firstTitle(lookups: readonly (() => Promise<string | null>)[]): Promise<string | null> {
+	let failure: Error | null = null;
+	for (const lookup of lookups) {
+		try {
+			const title = await lookup();
+			if (title) return title;
+		} catch (error) {
+			failure ??= error instanceof Error ? error : new Error(String(error));
+		}
+	}
+	if (failure) throw failure;
+	return null;
+}
+
+/** `tmdbKey` is read at call time; without one, TMDB is not asked. */
+export function createTvmaze(tmdbKey: () => string | null = () => null): SeasonProvider {
+	const tmdb = tmdbGet(tmdbKey);
 	return {
 		id: 'tvmaze',
 		name: 'TVmaze',
@@ -157,7 +192,25 @@ export function createTvmaze(): SeasonProvider {
 			return seasons.map((season) => toSeasonInfo(result, season, counted));
 		},
 		async localizedTitle(result: SearchResult, country: AliasCountry): Promise<string | null> {
-			return parseAkas(await getJson(`${API}/shows/${encodeURIComponent(result.externalId)}/akas`), country);
+			const show = `${API}/shows/${encodeURIComponent(result.externalId)}`;
+			// Few shows have akas: IMDb and TMDB know the title in more countries, by the show's IMDb id.
+			// Asked once, and only when the akas give nothing.
+			let imdbId: Promise<string | undefined> | null = null;
+			const knownImdbId = (): Promise<string | undefined> =>
+				(imdbId ??= result.details?.imdbId
+					? Promise.resolve(result.details.imdbId)
+					: getJson(show).then(imdbIdOf, () => undefined));
+			return firstTitle([
+				async () => parseAkas(await getJson(`${show}/akas`), country),
+				async () => {
+					const id = await knownImdbId();
+					return id ? imdbLocalizedTitle(id, country) : null;
+				},
+				async () => {
+					const id = tmdbKey()?.trim() ? await knownImdbId() : undefined;
+					return id ? tmdbShowTitle(tmdb, id, country) : null;
+				},
+			]);
 		},
 	};
 }

@@ -1,12 +1,17 @@
+import type { AliasCountry } from '../constants';
 import type { MediaKind } from '../types';
 import { numberOf, textOf } from './catalog-note';
-import { noteTitle } from './series-title';
+import { noteTitle, seasonLetter } from './series-title';
 
 /**
  * `aliases` of catalog notes: the title first (series with the season,
  * "Horta Selvagem (S02)"), then the title released in the alias country when
- * it differs: `["Fern Road", "Estrada das Samambaias"]`.
+ * it differs: `["Fern Road", "Estrada das Samambaias"]`. A season's alias of
+ * a country in Portuguese says "T" (temporada): `["Squid Game (S01)", "Round 6 (T01)"]`.
  */
+
+/** A season at the end of an alias, with either letter: "Round 6 (S01)", "Round 6 (T01)". */
+const ALIAS_SEASON = /^(.*?)\s*\((?:S|T)(\d{2,})\)$/i;
 
 /** Key aliases are compared by: case and whitespace do not count ("Fern Road" = "fern  road" = "FernRoad"). */
 export function aliasKey(alias: string): string {
@@ -18,37 +23,59 @@ export function sameAlias(a: string, b: string): boolean {
 }
 
 /**
- * Second alias of a note: the localized title, with the season of the note
- * for series ("Horta Brava" + 2 → "Horta Brava (S02)"). Null when there is
- * none or it matches `title` (the note title, as written) once case and
- * whitespace are ignored.
+ * Key of a series alias: the name (as aliasKey) and the season number, so the
+ * same season with the other letter is the same alias ("Round 6 (S01)" = "Round 6 (T01)").
  */
-export function localizedAlias(kind: MediaKind, localized: string | null, season: number | null, title: string): string | null {
-	const trimmed = localized?.trim() ?? '';
-	if (!trimmed) return null;
-	const alias = noteTitle(kind, trimmed, season);
-	return alias && !sameAlias(alias, title) ? alias : null;
+export function seasonAliasKey(alias: string): string {
+	const match = ALIAS_SEASON.exec(alias.trim());
+	return match ? `${aliasKey(match[1] ?? '')}#${Number(match[2])}` : aliasKey(alias);
 }
 
-/** `aliases` of a new note: its title, then the localized title when it differs. */
-export function noteAliases(kind: MediaKind, title: string, season: number | null, localized: string | null): string[] {
+/** How a kind's aliases are told apart: series ignore the season letter. */
+function keyFor(kind: MediaKind): (alias: string) => string {
+	return kind === 'series' ? seasonAliasKey : aliasKey;
+}
+
+/**
+ * Second alias of a note: the title of `country`, with the season of the note
+ * for series, in the letter of the country's language ("Horta Brava" + 2 →
+ * "Horta Brava (T02)" for BR, "(S02)" for US). Null when there is none or it
+ * matches `title` (the note title, as written) once case, whitespace and, for
+ * series, the season letter are ignored.
+ */
+export function localizedAlias(
+	kind: MediaKind,
+	localized: string | null,
+	season: number | null,
+	title: string,
+	country: AliasCountry | '' = '',
+): string | null {
+	const trimmed = localized?.trim() ?? '';
+	if (!trimmed) return null;
+	const alias = noteTitle(kind, trimmed, season, seasonLetter(country));
+	const key = keyFor(kind);
+	return alias && key(alias) !== key(title) ? alias : null;
+}
+
+/** `aliases` of a new note: its title, then the title of `country` when it differs. */
+export function noteAliases(kind: MediaKind, title: string, season: number | null, localized: string | null, country: AliasCountry | '' = ''): string[] {
 	const first = noteTitle(kind, title, season);
-	const second = localizedAlias(kind, localized, season, first);
+	const second = localizedAlias(kind, localized, season, first, country);
 	return second ? [first, second] : [first];
 }
 
 /**
  * `aliases` after "Update aliases": `fresh` (title, localized title) first,
  * then every alias the note had, in its order. Only repeats are dropped
- * (compared like sameAlias, the first one stays), so aliases added by hand,
- * and the ones of an earlier country, are kept.
+ * (compared by `keyOf`, like sameAlias by default; the first one stays), so
+ * aliases added by hand, and the ones of an earlier country, are kept.
  */
-export function mergeAliases(fresh: readonly string[], current: readonly string[]): string[] {
+export function mergeAliases(fresh: readonly string[], current: readonly string[], keyOf: (alias: string) => string = aliasKey): string[] {
 	const seen = new Set<string>();
 	const merged: string[] = [];
 	for (const alias of [...fresh, ...current]) {
 		const trimmed = alias.trim();
-		const key = aliasKey(trimmed);
+		const key = keyOf(trimmed);
 		if (!trimmed || seen.has(key)) continue;
 		seen.add(key);
 		merged.push(trimmed);
@@ -58,15 +85,17 @@ export function mergeAliases(fresh: readonly string[], current: readonly string[
 
 /**
  * What "Update aliases" writes into a note: its `title` first, then the
- * alternative title when it differs (series: with the note's `season`), then
- * every alias the note had (see mergeAliases).
+ * alternative title when it differs (series: with the note's `season`, in the
+ * letter of the country), then every alias the note had (see mergeAliases).
+ * In series an alias of the same name and season with the other letter is
+ * the same alias: an old "Round 6 (S01)" is replaced by "Round 6 (T01)", not kept beside it.
  */
-export function nextAliases(frontmatter: Record<string, unknown>, kind: MediaKind, localized: string | null): string[] {
+export function nextAliases(frontmatter: Record<string, unknown>, kind: MediaKind, localized: string | null, country: AliasCountry | '' = ''): string[] {
 	const title = textOf(frontmatter.title) ?? '';
 	const season = kind === 'series' ? numberOf(frontmatter.season) : null;
-	const second = localizedAlias(kind, localized, season, title);
+	const second = localizedAlias(kind, localized, season, title, country);
 	const fresh = [title, second].filter((alias): alias is string => !!alias);
-	return mergeAliases(fresh, aliasesOf(frontmatter.aliases));
+	return mergeAliases(fresh, aliasesOf(frontmatter.aliases), keyFor(kind));
 }
 
 /** False when `aliases` already is exactly this list of texts (a single text or another order counts as a change). */

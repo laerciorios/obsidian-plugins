@@ -83,7 +83,7 @@ export const en = {
 	'aliases.current': 'Aliases now',
 	'aliases.next': 'Aliases after',
 	'aliases.none': '(none)',
-	'aliases.hint': 'Only "aliases" changes in the note. Aliases you added stay; only repeats are removed.',
+	'aliases.hint': 'Only "aliases" changes in the note. Aliases you added stay; only repeats are removed (in series, the same name and season with S or T is a repeat).',
 	'aliases.unchanged': 'The note already has these aliases.',
 	'aliases.update': 'Update aliases',
 
@@ -159,7 +159,7 @@ export const en = {
 	'field.technical.none': 'No folder with _References/Books in the vault.',
 	'field.area.name': 'Area',
 	'field.cover.name': 'Cover',
-	'field.cover.desc': 'Keep the link to the image or save a copy in the attachments folder.',
+	'field.cover.desc': 'Keep the link to the image or save it in the covers folder (an image over 1200 px is reduced). The next form starts with this choice.',
 	'field.cover.url': 'Keep the link',
 	'field.cover.download': 'Download to attachments',
 	'field.cover.none': 'No cover found. The note is created without one.',
@@ -267,14 +267,18 @@ export const en = {
 	'settings.defaultStatus.desc': 'Status suggested in the form for catalog notes. Started is filled with today.',
 	'settings.aliasCountry.name': 'Alternative title country',
 	'settings.aliasCountry.desc':
-		'New movie, series and game notes also get the title released in this country as their second alias, when it differs from the title. None: the title is the only alias.',
+		'New movie, series and game notes also get the title released in this country as their second alias, when it differs from the title. In series, its season uses the letter of the country\'s language (T01 in Portuguese, S01 otherwise). None: the title is the only alias.',
 	'settings.aliasCountry.none': 'None',
 	'settings.hltbMeasure.name': 'Estimated time (HowLongToBeat)',
 	'settings.hltbMeasure.desc': 'Time to beat written as "estimated_hours" in backlog games, looked up on HowLongToBeat when you pick the game. Off: nothing is looked up.',
 	'settings.covers.heading': 'Covers',
 	'settings.downloadCovers.name': 'Download covers by default',
 	'settings.downloadCovers.desc':
-		'Pre-selects "Download to attachments" in the form. The file is saved as <note>-cover.<ext> in the attachments folder.',
+		'Pre-selects "Download to attachments" in the forms. The choice made in a form changes this setting too, so the next form starts with the last choice.',
+	'settings.coversFolder.name': 'Covers folder',
+	'settings.coversFolder.desc':
+		'Downloaded covers go to this folder inside the attachments folder (Settings → Files and links), as <note>-cover.<ext>; seasons that use the series poster share <series>-cover. An image up to 1200 px is saved as it came; a larger one becomes JPG (PNG when it has transparency). Empty: the attachments folder itself. A replaced cover goes to .trash when no other note uses it.',
+	'settings.coversFolder.hidden': 'Hidden folders (starting with ".") are not part of the vault.',
 	'settings.sources.heading': 'Sources',
 	'settings.movieSource.name': 'Movie source',
 	'settings.movieSource.desc':
@@ -309,7 +313,7 @@ export const en = {
 	'settings.googleBooksKey.desc': 'Only for the Google Books source. Free: enable the Books API in the Google Cloud console.',
 	'settings.tmdbKey.name': 'TMDB key',
 	'settings.tmdbKey.desc':
-		'Only for the TMDB source. Free for personal use: on themoviedb.org, open Settings, API, and pick the secret that holds the API key or the API read access token.',
+		'For the TMDB source, and for the title of a series in the alternative title country when TVmaze and IMDb have none. Free for personal use: on themoviedb.org, open Settings, API, and pick the secret that holds the API key or the API read access token.',
 	'settings.credits.heading': 'Credits',
 	'settings.credits.tmdb': 'This product uses the TMDB API but is not endorsed or certified by TMDB.',
 

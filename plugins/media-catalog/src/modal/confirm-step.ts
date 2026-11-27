@@ -12,6 +12,7 @@ import { findLocalizedTitle } from '../providers/localized-title';
 import { modEnterLabel, renderInstructions } from '../ui/instructions';
 import { renderChosenPreview } from './chosen-preview';
 import { ConfirmForm } from './confirm-fields';
+import { rememberDownload } from './cover-choice';
 import { tracklistOf } from './confirm-values';
 import type { ConfirmInput } from './confirm-values';
 import { newRun } from './new-run';
@@ -48,7 +49,7 @@ export class ConfirmStep implements Step {
 			input.result.kind === 'game' && measure !== 'off'
 				? (title: string, year: number | null) => lookupEstimate(host.context.hltb, title, year, measure)
 				: null;
-		this.form = new ConfirmForm(app, settings, input, () => this.recheck(), estimate);
+		this.form = new ConfirmForm(app, settings, input, () => this.recheck(), estimate, (download) => rememberDownload(host.context, download));
 		this.localizedTitle = findLocalizedTitle(input.provider, input.result, settings.aliasCountry);
 	}
 
@@ -156,7 +157,7 @@ export class ConfirmStep implements Step {
 		try {
 			// The note gets the title alone when the alternative title is not there in time.
 			const localizedTitle = await this.localizedTitle;
-			result = await createCatalogNote(app, settings, { ...draft, localizedTitle });
+			result = await createCatalogNote(app, settings, { ...draft, localizedTitle, aliasCountry: settings.aliasCountry });
 		} catch (error) {
 			// Expected failures (the folder setting points to a file) come with their own notice.
 			if (!(error instanceof CatalogError)) {

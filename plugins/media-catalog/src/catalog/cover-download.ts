@@ -1,70 +1,35 @@
-import { TFile } from 'obsidian';
-import type { App } from 'obsidian';
-import { COVER_SUFFIX } from '../constants';
+import { coversFolder, isImageResponse, noteSlug, provideCover, seriesSlug } from '@obsidian-plugins/covers';
+import type { App, TFile } from 'obsidian';
 import { UnexpectedResponseError } from '../providers/errors';
 import { getBinary, hostOf } from '../providers/http';
-import { folderAt, parentPath } from './paths';
+import type { CatalogSettings } from '../types';
 
-/** Image types a cover may have, by content-type. */
-const TYPE_EXTENSIONS: ReadonlyMap<string, string> = new Map([
-	['image/jpeg', 'jpg'],
-	['image/jpg', 'jpg'],
-	['image/pjpeg', 'jpg'],
-	['image/png', 'png'],
-	['image/webp', 'webp'],
-	['image/gif', 'gif'],
-]);
-const URL_EXTENSIONS: ReadonlySet<string> = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif']);
-const FALLBACK_EXTENSION = 'jpg';
-
-function urlExtension(url: string): string | null {
-	try {
-		const match = /\.([a-z0-9]+)$/i.exec(new URL(url).pathname);
-		const extension = match?.[1]?.toLowerCase();
-		return extension && URL_EXTENSIONS.has(extension) ? extension : null;
-	} catch {
-		return null;
-	}
+/**
+ * Slug a downloaded cover is named after: the note's (`silo-s01`), or, for
+ * the series poster of a season, the series' (the note name without "-sNN":
+ * `naruto-shippuden`), so every season that uses it shares one file.
+ */
+export function coverSlug(notePath: string, shared: boolean): { slug: string; shared: boolean } {
+	const slug = noteSlug(notePath);
+	const series = shared ? seriesSlug(slug) : null;
+	return series ? { slug: series, shared: true } : { slug, shared: false };
 }
 
 /**
- * The content-type says what the bytes are, so it wins; the URL is the
- * fallback for servers that send none, then "jpg".
+ * The cover file of a note, as the vault keeps covers: `<slug>-cover.<ext>`
+ * in the covers folder of the note (settings.coversFolder inside the
+ * attachments folder), within 1200 px (a larger image becomes JPG, or PNG
+ * when transparent). A shared series poster that already exists is reused
+ * without downloading; an image identical to a cover the note already has is
+ * not copied. Downloads go to image hosts only (see ../providers/http).
+ * `notePath` may not exist yet. Throws on failure (blocked host, HTTP error,
+ * not an image).
  */
-function extensionFor(url: string, contentType: string): string {
-	return TYPE_EXTENSIONS.get(contentType) ?? urlExtension(url) ?? FALLBACK_EXTENSION;
-}
-
-/**
- * Obsidian resolves relative attachment folders ("./", "./assets") from the
- * parent of `sourcePath`, and only when that file exists. A new note does not
- * exist yet, so any file already in its folder stands in for it.
- */
-function attachmentSource(app: App, notePath: string): string {
-	if (app.vault.getFileByPath(notePath)) return notePath;
-	const sibling = folderAt(app, parentPath(notePath))?.children.find((child) => child instanceof TFile);
-	return sibling?.path ?? notePath;
-}
-
-async function attachmentPath(app: App, name: string, notePath: string): Promise<string> {
-	try {
-		return await app.fileManager.getAvailablePathForAttachment(name, attachmentSource(app, notePath));
-	} catch {
-		return app.fileManager.getAvailablePathForAttachment(name);
-	}
-}
-
-/**
- * Downloads to fileManager.getAvailablePathForAttachment(`${slug}-cover.${ext}`, notePath)
- * and returns the frontmatter value `[[<file name>]]`. Throws on failure
- * (blocked host, HTTP error, not an image).
- */
-export async function downloadCover(app: App, url: string, slug: string, notePath: string): Promise<string> {
-	const { data, contentType } = await getBinary(url);
-	if ((contentType && !TYPE_EXTENSIONS.has(contentType)) || data.byteLength === 0) {
-		throw new UnexpectedResponseError(hostOf(url));
-	}
-	const name = `${slug}${COVER_SUFFIX}.${extensionFor(url, contentType)}`;
-	const file = await app.vault.createBinary(await attachmentPath(app, name, notePath), data);
-	return `[[${file.name}]]`;
+export async function downloadCover(app: App, settings: CatalogSettings, url: string, notePath: string, shared = false): Promise<TFile> {
+	const target = { folder: coversFolder(app, notePath, settings.coversFolder), ...coverSlug(notePath, shared) };
+	return provideCover(app, target, async () => {
+		const download = await getBinary(url);
+		if (!isImageResponse(download.contentType) || download.data.byteLength === 0) throw new UnexpectedResponseError(hostOf(url));
+		return { ...download, url };
+	});
 }

@@ -18,6 +18,7 @@ import {
 	hasAuthor,
 	hasRating,
 	initialValues,
+	isSeriesPoster,
 	titleDescOf,
 	toNumber,
 	tracklistOf,
@@ -74,6 +75,8 @@ export class ConfirmForm {
 		private readonly onIdentityChange: () => void,
 		/** Games with the HowLongToBeat setting on; null otherwise. */
 		estimateLookup: EstimateLookup | null = null,
+		/** The cover choice changed: remembered as the default of the next form. */
+		private readonly onDownloadChange: (download: boolean) => void = () => undefined,
 	) {
 		this.status = settings.defaultStatus;
 		this.download = settings.downloadCovers;
@@ -204,6 +207,7 @@ export class ConfirmForm {
 		if (this.coverUrl) {
 			coverChoiceRow(el, this.download, (download) => {
 				this.download = download;
+				this.onDownloadChange(download);
 			});
 		} else {
 			noCoverRow(el);
@@ -245,7 +249,7 @@ export class ConfirmForm {
 			recommendedBy: backlog ? values.recommendedBy.trim() : '',
 			estimatedHours: kind === 'game' ? number('estimatedHours') : null,
 			referenceArea: kind === 'book' && !backlog && this.technical && this.area ? this.area : null,
-			cover: { url: cover, download: cover !== null && this.download },
+			cover: { url: cover, download: cover !== null && this.download, shared: isSeriesPoster(this.input, cover) },
 			source: { provider: result.provider, name: provider.name, url: result.sourceUrl ?? null },
 			tracks: kind === 'album' && !backlog ? this.tracks : null,
 			// Looked up by the confirm step while the form is open (see findLocalizedTitle).

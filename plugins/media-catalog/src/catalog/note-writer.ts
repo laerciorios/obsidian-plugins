@@ -1,3 +1,4 @@
+import { coverLink } from '@obsidian-plugins/covers';
 import { Notice, TFolder } from 'obsidian';
 import type { App, TFile } from 'obsidian';
 import { BACKLOG_TAG, CATALOG_TAG } from '../constants';
@@ -101,11 +102,11 @@ export function nameOwners(app: App, kind: MediaKind): (name: string) => NameOwn
 	};
 }
 
-async function resolveCover(app: App, draft: CatalogDraft, name: string, path: string): Promise<string> {
+async function resolveCover(app: App, settings: CatalogSettings, draft: CatalogDraft, path: string): Promise<string> {
 	const url = draft.cover.url?.trim() ?? '';
 	if (!url || !draft.cover.download) return url;
 	try {
-		return await downloadCover(app, url, name, path);
+		return coverLink(await downloadCover(app, settings, url, path, draft.cover.shared === true));
 	} catch (error) {
 		if (!(error instanceof CatalogError)) console.error('Media Catalog: cover download failed', error);
 		new Notice(t('notice.downloadFailed'));
@@ -138,8 +139,8 @@ async function createReference(app: App, draft: CatalogDraft, area: string, name
 /**
  * Re-checks duplicates in the catalog and backlog folders, resolves the
  * note name (unique in the vault, see noteName) and its kind folder in the
- * catalog or backlog folder (draft.destination, see destinationFolder), downloads the cover when
- * draft.cover.download (failure → Notice + keeps URL), writes the note (albums: with the tracklist) with a single
+ * catalog or backlog folder (draft.destination, see destinationFolder), downloads the cover to the
+ * covers folder when draft.cover.download (failure → Notice + keeps URL), writes the note (albums: with the tracklist) with a single
  * vault.create (creating the folders when missing), then creates the reference note when
  * draft.referenceArea (failure → Notice + `reference: ""`). Does NOT open the note.
  * Throws on unexpected failure.
@@ -160,8 +161,8 @@ export async function createCatalogNote(app: App, settings: CatalogSettings, dra
 	const folder = await ensureFolder(app, destinationFolder(app, settings, draft.destination, draft.kind, draft.title));
 	const path = joinPath(folder, `${name}.md`);
 	// The cover value goes into the file, so the download comes first. If vault.create
-	// fails afterwards, the image stays in the attachments (files are never deleted).
-	const cover = await resolveCover(app, draft, name, path);
+	// fails afterwards, the image stays in the covers folder (files are never deleted).
+	const cover = await resolveCover(app, settings, draft, path);
 	const area = draft.kind === 'book' && !backlog ? draft.referenceArea : null;
 	// The link is known before the reference note exists, so it is written with the note.
 	const reference = area ? referenceLink(area, name) : '';

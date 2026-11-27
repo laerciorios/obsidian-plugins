@@ -93,7 +93,7 @@ export class AliasesStep implements Step {
 
 	/** Aliases the note will have, or null while looking up the title. */
 	private next(): string[] | null {
-		return this.localized === undefined ? null : nextAliases(this.frontmatter(), this.note.kind, this.localized);
+		return this.localized === undefined ? null : nextAliases(this.frontmatter(), this.note.kind, this.localized, this.country);
 	}
 
 	private paint(): void {
@@ -107,7 +107,7 @@ export class AliasesStep implements Step {
 				const { kind } = this.note;
 				const title = textOf(frontmatter.title) ?? '';
 				const season = kind === 'series' ? numberOf(frontmatter.season) : null;
-				const alias = localizedAlias(kind, this.localized, season, title);
+				const alias = localizedAlias(kind, this.localized, season, title, this.country);
 				const found = alias ?? t(this.localized === null ? 'aliases.notFound' : 'aliases.sameAsTitle');
 				infoRow(body, { name: t('aliases.localized'), desc: countryLabel(this.country) }, found);
 				infoRow(body, { name: t('aliases.current') }, listLabel(aliasesOf(frontmatter.aliases)));
@@ -140,7 +140,7 @@ export class AliasesStep implements Step {
 		this.saving = true;
 		this.updateButton();
 		try {
-			const changed = await updateAliases(app, file, kind, localized);
+			const changed = await updateAliases(app, file, kind, localized, this.country);
 			new Notice(t(changed ? 'notice.aliasesUpdated' : 'notice.aliasesUnchanged', { name: title }));
 		} catch (error) {
 			console.error('Media Catalog: could not update the aliases', error);

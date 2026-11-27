@@ -79,7 +79,7 @@ export const ptBR: Translation<typeof en> = {
 	'aliases.current': 'Aliases agora',
 	'aliases.next': 'Aliases depois',
 	'aliases.none': '(nenhum)',
-	'aliases.hint': 'Só "aliases" muda na nota. Os aliases que você adicionou ficam; só os repetidos saem.',
+	'aliases.hint': 'Só "aliases" muda na nota. Os aliases que você adicionou ficam; só os repetidos saem (em séries, o mesmo nome e temporada com S ou T é repetido).',
 	'aliases.unchanged': 'A nota já tem esses aliases.',
 	'aliases.update': 'Atualizar aliases',
 
@@ -155,7 +155,7 @@ export const ptBR: Translation<typeof en> = {
 	'field.technical.none': 'Nenhuma pasta com _References/Books no vault.',
 	'field.area.name': 'Área',
 	'field.cover.name': 'Capa',
-	'field.cover.desc': 'Manter o link da imagem ou salvar uma cópia na pasta de anexos.',
+	'field.cover.desc': 'Manter o link da imagem ou salvá-la na pasta das capas (imagem com mais de 1200 px é reduzida). O próximo formulário começa com esta escolha.',
 	'field.cover.url': 'Manter o link',
 	'field.cover.download': 'Baixar para os anexos',
 	'field.cover.none': 'Nenhuma capa encontrada. A nota é criada sem capa.',
@@ -263,14 +263,18 @@ export const ptBR: Translation<typeof en> = {
 	'settings.defaultStatus.desc': 'Status sugerido no formulário para notas do catálogo. O início recebe a data de hoje.',
 	'settings.aliasCountry.name': 'País do título alternativo',
 	'settings.aliasCountry.desc':
-		'Notas novas de filmes, séries e jogos também ganham, como segundo alias, o título lançado nesse país, quando é diferente do título. Nenhum: o único alias é o título.',
+		'Notas novas de filmes, séries e jogos também ganham, como segundo alias, o título lançado nesse país, quando é diferente do título. Em séries, a temporada usa a letra do idioma do país (T01 em português, S01 nos outros). Nenhum: o único alias é o título.',
 	'settings.aliasCountry.none': 'Nenhum',
 	'settings.hltbMeasure.name': 'Tempo estimado (HowLongToBeat)',
 	'settings.hltbMeasure.desc': 'Tempo para zerar gravado em "estimated_hours" nos jogos do backlog, buscado no HowLongToBeat quando você escolhe o jogo. Desligado: nada é buscado.',
 	'settings.covers.heading': 'Capas',
 	'settings.downloadCovers.name': 'Baixar capas por padrão',
 	'settings.downloadCovers.desc':
-		'Deixa "Baixar para os anexos" marcado no formulário. O arquivo é salvo como <nota>-cover.<ext> na pasta de anexos.',
+		'Deixa "Baixar para os anexos" marcado nos formulários. A escolha feita num formulário muda esta opção também, e o próximo formulário começa com a última escolha.',
+	'settings.coversFolder.name': 'Pasta das capas',
+	'settings.coversFolder.desc':
+		'As capas baixadas vão para esta pasta dentro da pasta de anexos (Configurações → Arquivos e links), como <nota>-cover.<ext>; temporadas que usam o pôster da série dividem <série>-cover. Imagem de até 1200 px é salva como veio; maior vira JPG (PNG quando tem transparência). Vazio: a própria pasta de anexos. A capa substituída vai para a .trash quando nenhuma outra nota a usa.',
+	'settings.coversFolder.hidden': 'Pastas ocultas (que começam com ".") não fazem parte do vault.',
 	'settings.sources.heading': 'Fontes',
 	'settings.movieSource.name': 'Fonte de filmes',
 	'settings.movieSource.desc':
@@ -306,7 +310,7 @@ export const ptBR: Translation<typeof en> = {
 	'settings.googleBooksKey.desc': 'Só para a fonte Google Books. Gratuita: ative a Books API no console do Google Cloud.',
 	'settings.tmdbKey.name': 'Chave do TMDB',
 	'settings.tmdbKey.desc':
-		'Só para a fonte TMDB. Gratuita para uso pessoal: no themoviedb.org, abra Settings, API e escolha o segredo com a API key ou o API read access token.',
+		'Para a fonte TMDB e para o título de uma série no país do título alternativo, quando o TVmaze e o IMDb não têm. Gratuita para uso pessoal: no themoviedb.org, abra Settings, API e escolha o segredo com a API key ou o API read access token.',
 	'settings.credits.heading': 'Créditos',
 	'settings.credits.tmdb': 'Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.',
 

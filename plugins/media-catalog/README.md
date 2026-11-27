@@ -32,7 +32,7 @@ Uma nota é do catálogo quando o frontmatter tem `kind` igual a `movie`, `serie
 
 O formulário começa por **Adicionar a**: **Catálogo** (o padrão) ou **Backlog** (ver [Backlog](#backlog)). Depois vêm **Título**, **Ano**, **Status**, **Início**, **Fim**, **Nota**, **Onde** e **Capa**, mais os campos do tipo: **Temporada** (só leitura) e **Episódios** em séries, **Horas** em jogos (**Onde** sugere as plataformas do jogo), **Diretor** em filmes (vários diretores separados por vírgula, como `Ilsa Marrow, Teodoro Brann`), **Autor**, **Páginas** e **Livro técnico** em livros, **Artista** em álbuns (artista ou banda, como na fonte; vários artistas ficam separados por vírgula). Em séries, **Título** é o nome da série, sem a temporada: a nota grava a temporada no fim do `title` (ver [Frontmatter](#frontmatter)), e a descrição do campo mostra como ele vai terminar (`(S02)`). Uma temporada digitada no fim do título (`Horta Selvagem (S02)`) é trocada pela da nota, nunca repetida. Em álbuns, as descrições dizem que **Título** é o título como foi lançado, **Ano** o do lançamento original (não o de uma reedição), **Início** a primeira audição, **Fim** a audição completa e **Onde** Spotify, YouTube Music, vinil… **Status** tem **Em andamento**, **Concluído** e **Abandonado** (`backlog` não é status do catálogo: é o destino **Backlog**). **Início** vem com a data de hoje. **Nota** aparece com **Concluído** ou **Abandonado**, e **Fim** só com **Concluído**, já com a data de hoje. Em resultados do Google Books, a descrição de **Ano** lembra que o ano é o da edição. Os campos são validados ao sair deles e ao salvar: ano com 4 dígitos, datas `AAAA-MM-DD`, nota inteira de 1 a 10, episódios, páginas e horas com zero ou mais.
 
-Em **Capa**, **Manter o link** grava a URL da imagem, e **Baixar para os anexos** salva uma cópia no vault. Sem capa na fonte, o formulário avisa e a nota sai sem capa.
+Em **Capa**, **Manter o link** grava a URL da imagem, e **Baixar para os anexos** salva a imagem no vault, em `Attachments/Covers/` (ver [Capa baixada](#capa-baixada)). A escolha vira o padrão: o próximo formulário, e o do **Trocar capa**, já vêm com a última opção usada. Sem capa na fonte, o formulário avisa e a nota sai sem capa.
 
 ### Duplicatas
 
@@ -50,7 +50,7 @@ Quando a nota está no backlog, o aviso é "Já está no backlog: <nota>" e, em 
 
 O modal abre com o tipo da nota travado e o `title` da nota já buscado. Em séries, a busca é o nome da série, sem a temporada do fim (`Horta Selvagem (S02)` busca `Horta Selvagem`). Em álbuns, a busca é `title` seguido de `author` (`Maré de Musgo Lia Broto`), porque muitos álbuns têm o mesmo título; num álbum homônimo, o nome vai uma vez só. Álbuns do MusicBrainz passam pela consulta da capa antes do último passo, como na criação. Os resultados sem capa vão para o fim da lista, e o primeiro com o `year` da nota vem destacado (em séries, só na temporada 1: nas outras, o ano da nota é o da temporada). Em séries, a temporada da nota vem destacada.
 
-O último passo mostra lado a lado a capa **Atual** da nota e a **Nova**, o campo **Capa** (link ou download) e **Atualizar capa**. A atual pode ser uma URL `https://` de qualquer site, um link `[[arquivo]]` ou o nome de uma imagem do vault; sem capa, aparece o ícone de imagem ausente. Em séries, a escolha entre o pôster da temporada e o da série aparece como na criação. Com **Manter o link** e a mesma URL que a nota já tem, **Atualizar capa** fica desativado e o modal avisa que a nota já usa essa capa. Só `cover` muda na nota.
+O último passo mostra lado a lado a capa **Atual** da nota e a **Nova**, o campo **Capa** (link ou download, com a última escolha) e **Atualizar capa**. A atual pode ser uma URL `https://` de qualquer site, um link `[[arquivo]]` ou o nome de uma imagem do vault; sem capa, aparece o ícone de imagem ausente. Em séries, a escolha entre o pôster da temporada e o da série aparece como na criação. Com **Manter o link** e a mesma URL que a nota já tem, **Atualizar capa** fica desativado e o modal avisa que a nota já usa essa capa. Só `cover` muda na nota. Se a capa anterior era uma imagem do vault que só essa nota usa (na propriedade `cover`), ela vai para `.trash/<caminho original>` em vez de ficar órfã; uma imagem que outra nota usa (o pôster compartilhado de uma série), ou que a própria nota mostra no corpo, fica onde está.
 
 ### Atualizar faixas do álbum
 
@@ -83,7 +83,7 @@ aliases: ["Fern Road", "Estrada das Samambaias"]
 
 - **Filmes** (IMDb): o título que o IMDb mostra para o país, no idioma dele (o Japão vem em japonês, não romanizado). Ver [Rede e privacidade](#rede-e-privacidade) sobre a API usada.
 - **Filmes** (TMDB): a tradução do título no idioma e no país (`pt-BR` para o Brasil, `ja-JP` para o Japão). O TMDB deixa vazia a tradução igual ao título principal: aí vale o título original, quando o idioma do país é o idioma original do filme, e o título em inglês, nos Estados Unidos. Outro país do mesmo idioma não serve, porque Portugal e Brasil, ou Espanha e México, costumam lançar o filme com títulos diferentes: sem a tradução do país, fica só o título.
-- **Séries** (TVmaze): o primeiro nome alternativo da série com o código do país (`/shows/{id}/akas`). O alias leva a mesma temporada do título: `"Horta Brava (S02)"`. Os nomes do TVmaze são editados pela comunidade: confira os que parecerem estranhos.
+- **Séries** (TVmaze): o primeiro nome alternativo da série com o código do país (`/shows/{id}/akas`). Poucas séries têm nome por país no TVmaze; sem ele, o plugin pergunta ao IMDb pelo código IMDb da série que o TVmaze informa (`externals.imdb`), como nos filmes, e, se o IMDb também não tiver (ou falhar), ao TMDB pelo mesmo código, quando a [chave do TMDB](#chaves-de-api) está preenchida: `/find/<código IMDb>` acha a série e `/tv/<id>` com `translations` dá o nome no idioma e no país, com a mesma regra dos filmes do TMDB. O alias leva a mesma temporada do título, com a letra do idioma do país: `T` (temporada) em países de língua portuguesa (Brasil e Portugal), `S` nos outros. Com o Brasil, `"Horta Brava (T02)"`; com a Alemanha, `"Wilder Garten (S02)"`. O `title` continua sempre com `S`. Um título do país igual ao da nota (só com outra letra) não vira segundo alias. Os nomes do TVmaze são editados pela comunidade: confira os que parecerem estranhos.
 - **Jogos** (IGDB): o nome da localização do jogo na região do país. A IGDB tem regiões próprias para Brasil, Japão, Coreia, China e Austrália; Estados Unidos, Canadá e México usam a América do Norte; os países europeus da lista, a Europa; Taiwan, a Ásia. Os outros países ficam só com o título.
 - **Livros e álbuns**: só o título. O título do livro já é o da edição lida, e o do álbum é o do lançamento.
 
@@ -97,7 +97,7 @@ Em filmes, séries e jogos com um país configurado, o modal abre com o tipo tra
 - **Aliases agora** e **Aliases depois**: a lista atual e a que vai ser gravada.
 - **Atualizar aliases** (ou Mod+Enter), desativado quando a nota já tem exatamente essa lista.
 
-A lista nova é: o `title`, o título do país (quando é diferente) e depois todos os aliases que a nota já tinha, na mesma ordem. Só saem os repetidos (comparados sem maiúsculas e espaços; fica o primeiro). Nenhum alias que você adicionou à mão é apagado, nem o de um país configurado antes. Uma nota sem `aliases` ganha a chave logo depois de `title`.
+A lista nova é: o `title`, o título do país (quando é diferente) e depois todos os aliases que a nota já tinha, na mesma ordem. Só saem os repetidos (comparados sem maiúsculas e espaços; fica o primeiro). Em séries, o mesmo nome com a mesma temporada em outra letra é repetido: um alias antigo `"Horta Brava (S02)"` é trocado por `"Horta Brava (T02)"`, no mesmo lugar, em vez de ficar ao lado dele. Nenhum alias que você adicionou à mão é apagado, nem o de um país configurado antes. Uma nota sem `aliases` ganha a chave logo depois de `title`.
 
 Em livros e álbuns, ou sem país configurado, o comando não abre o modal: grava na hora a lista com o `title` primeiro e os outros aliases depois, e um aviso confirma (ou diz que nada mudou).
 
@@ -180,7 +180,7 @@ O corpo é gravado antes do frontmatter: se a segunda gravação falhar, rodar o
 |---|---|---|---|
 | Filme | IMDb (sugestões da busca do site) | não | Título, ano, elenco e capa. Só filmes, telefilmes e curtas; séries, pessoas e franquias ficam de fora. Os diretores e o título por país vêm da API GraphQL do site. |
 | Filme | TMDB (The Movie Database, a base do Letterboxd) | sim | Título em inglês, ano, título original e pôster. Os diretores e o título por país vêm de uma consulta de detalhes do filme escolhido. API documentada, gratuita para uso não comercial. |
-| Série | TVmaze | não | Série com canal e anos; por temporada, episódios, ano de estreia e pôster (sem pôster, usa o da série). Nomes por país (`akas`). |
+| Série | TVmaze | não | Série com canal e anos; por temporada, episódios, ano de estreia e pôster (sem pôster, usa o da série). Nomes por país (`akas`; quando o TVmaze não tem, o IMDb e depois o TMDB, pelo código IMDb da série). |
 | Livro | Open Library | não | Uma obra por resultado: autores, ano da primeira publicação, páginas (mediana das edições) e capa. |
 | Livro | Google Books | sim | Edições, inclusive brasileiras: autores, ano da edição, páginas e capa. |
 | Jogo | IGDB | sim (app da Twitch) | Ano de lançamento, estúdio, plataformas e capa. Nomes por região (`game_localizations`). |
@@ -286,7 +286,7 @@ Exemplo, com a série fictícia do dev-vault:
 ---
 kind: series
 title: "Horta Selvagem (S02)"
-aliases: ["Horta Selvagem (S02)", "Horta Brava (S02)"]
+aliases: ["Horta Selvagem (S02)", "Horta Brava (T02)"]
 season: 2
 episodes: 10
 year: 2025
@@ -372,7 +372,17 @@ Com mais de um disco, cada disco ganha um `### Disco N`, e a numeração recome�
 
 ### Capa baixada
 
-**Baixar para os anexos** salva a imagem onde o Obsidian põe anexos novos (**Settings → Files and links**; no dev-vault, `Attachments/`), com o nome `<nota>-cover.<ext>`. A extensão vem do tipo da imagem (`jpg`, `png`, `webp` ou `gif`). Se o arquivo já existe, o Obsidian acrescenta um número, sem sobrescrever. A nota recebe `cover: "[[girassois-em-marte-cover.png]]"`. Se o download falha, um aviso aparece e a nota fica com a URL.
+**Baixar para os anexos** segue a regra de capas do vault, para ele funcionar offline:
+
+- **Pasta**: **Pasta das capas** (`Covers` por padrão) dentro da pasta onde o Obsidian põe anexos novos (**Settings → Files and links**; no dev-vault, `Attachments/`), ou seja, `Attachments/Covers/`. Com a pasta de anexos relativa à nota (`./`), as capas ficam em `./Covers/` ao lado dela.
+- **Nome**: `<slug da nota>-cover.<ext>`. Se o nome já existe em qualquer pasta do vault, ganha `-2`, `-3`, porque o link é só pelo nome. Se já existe uma capa da nota com exatamente os mesmos bytes, ela é reaproveitada em vez de virar uma cópia numerada.
+- **Séries**: quando a capa escolhida é o pôster da série (o botão **Pôster da série**, ou uma temporada sem pôster próprio), o arquivo é `<slug da série>-cover`, onde o slug da série é o nome da nota sem `-sNN` (`horta-selvagem-s02` → `horta-selvagem-cover.jpg`). Se esse arquivo já existe, ele é usado como está: nada é baixado e nenhuma cópia numerada é criada. Assim todas as temporadas com o pôster da série apontam para o mesmo arquivo. **Pôster da temporada** grava `<slug da nota>-cover`.
+- **Tamanho e formato**: imagem com até 1200 px no lado maior é salva como veio, sem reconverter, no formato original (`jpg`, `png`, `webp`, `gif`…; a extensão vem dos bytes, depois do tipo informado pelo servidor, depois da URL). Maior que isso é reduzida para 1200 px e gravada como JPG com qualidade 90, ou PNG quando tem transparência. A conversão usa o canvas do próprio app, no desktop e no mobile, sem ferramenta externa.
+- **Link**: a nota recebe `cover: "[[girassois-em-marte-cover.jpg]]"`.
+
+No **Trocar capa**, a capa nova é salva primeiro (como `-cover-2` se a anterior ainda ocupa o nome), a nota passa a apontar para ela, a anterior vai para `.trash/<caminho original>` e a nova fica com o nome sem número. A anterior só vai para a `.trash/` quando nenhuma outra nota aponta para ela: o pôster que outras temporadas usam fica. Um arquivo que outras notas usam nunca é renomeado. Em nenhum momento a nota aponta para um arquivo que não existe.
+
+Se o download ou a leitura da imagem falha (host fora da lista, erro HTTP, arquivo que não é imagem), um aviso aparece e a nota fica com a URL.
 
 ### Nota de referência (livro técnico)
 
@@ -410,8 +420,9 @@ A nota do catálogo recebe `reference: "[[1 - Knowledge/Software Development/_Re
 | Template | vazio | Nota cujo corpo entra em cada nota nova. Vazio: `media.md` na pasta de templates do Obsidian. |
 | Link para a fonte | ligado | Adiciona a linha `- <Fonte>: <link>` no fim da nota. |
 | Status padrão | Em andamento | Status que o formulário sugere para o catálogo (Em andamento, Concluído ou Abandonado). Um `backlog` salvo por versões antigas vira Em andamento. |
-| País do título alternativo | Nenhum | País (código ISO 3166-1, como `BR`, `PT`, `ES`, `FR`, `JP`) cujo título entra como segundo alias de filmes, séries e jogos. A lista mostra os países pelo nome, no idioma do Obsidian. Nenhum: o único alias é o título. |
-| Baixar capas por padrão | desligado | Deixa **Baixar para os anexos** selecionado no formulário e no **Trocar capa**. |
+| País do título alternativo | Nenhum | País (código ISO 3166-1, como `BR`, `PT`, `ES`, `FR`, `JP`) cujo título entra como segundo alias de filmes, séries e jogos. Em séries, a temporada do alias usa a letra do idioma do país (`T01` no Brasil e em Portugal, `S01` nos outros). A lista mostra os países pelo nome, no idioma do Obsidian. Nenhum: o único alias é o título. |
+| Baixar capas por padrão | desligado | Deixa **Baixar para os anexos** selecionado no formulário e no **Trocar capa**. A escolha feita num formulário muda esta opção também, e o próximo começa com a última escolha. |
+| Pasta das capas | `Covers` | Pasta dentro da pasta de anexos onde as capas baixadas são salvas (ver [Capa baixada](#capa-baixada)). Vazio: a própria pasta de anexos. Pastas ocultas (`.algo`) não são aceitas. |
 | Fonte de filmes | IMDb | Fonte selecionada primeiro na busca de filmes. Trocar a fonte no modal também muda esta opção. |
 | Fonte de livros | Open Library | Fonte selecionada primeiro na busca de livros. Trocar a fonte no modal também muda esta opção. |
 | Fonte de álbuns | MusicBrainz | Fonte selecionada primeiro na busca de álbuns. Trocar a fonte no modal também muda esta opção. |
@@ -424,7 +435,7 @@ A nota do catálogo recebe `reference: "[[1 - Knowledge/Software Development/_Re
 | Client id do IGDB | vazio | Segredo com o client id do app da Twitch. |
 | Client secret do IGDB | vazio | Segredo com o client secret do mesmo app. |
 | Chave do Google Books | vazio | Segredo com a chave da Books API. |
-| Chave do TMDB | vazio | Segredo com a API key ou o API read access token do TMDB. |
+| Chave do TMDB | vazio | Segredo com a API key ou o API read access token do TMDB. Serve para a fonte TMDB de filmes e, nas séries, para o título do país quando o TVmaze e o IMDb não têm. |
 
 Em **Créditos**, as configurações mostram o aviso e o logo que o TMDB pede a quem usa a API. O logo é o SVG oficial do TMDB, embutido no plugin (nenhuma requisição), com as cores dele: os termos não permitem trocar as cores pelas do tema.
 
@@ -444,9 +455,9 @@ O plugin também guarda no `data.json` o último tipo buscado (`lastKind`), para
 - A lista vale para cada endereço que o plugin pede. Os redirecionamentos, o Obsidian segue sozinho: o `requestUrl` roda no processo principal com `redirect: "follow"`, e um plugin não vê nem interrompe os saltos. O `<img>` também segue. Por isso os saltos não passam pela lista um a um. As cadeias conhecidas terminam em hosts da lista: as capas do Open Library redirecionam para `archive.org`, e as do Cover Art Archive para `archive.org` e depois para um servidor de armazenamento com nome variável (`ia800123.us.archive.org`, `dn720706.ca.archive.org`), aceito pelo sufixo `.archive.org`, que vale só para imagens. O plugin nunca pede uma URL tirada de um redirecionamento.
 - Cada fonte recebe o texto da busca. Na consulta da capa de um álbum do MusicBrainz, o Cover Art Archive recebe o id do álbum e, sem capa lá, o iTunes recebe artista e título. Para as faixas, o MusicBrainz recebe o id do álbum e o da edição, e o iTunes o id do álbum na loja. O iTunes recebe também o país da loja, tirado do idioma do Obsidian. O MusicBrainz e o Cover Art Archive recebem o `User-Agent` com a versão do plugin e `https://laerciorios.com`. A chave do Google Books vai para `www.googleapis.com`, e a do TMDB para `api.themoviedb.org` (no parâmetro `api_key` ou no cabeçalho `Authorization`); o client id e o client secret da Twitch vão para `id.twitch.tv`, que devolve o token usado em `api.igdb.com`.
 - Diretores: o IMDb recebe o id do filme escolhido, sem país nem idioma; o TMDB, o id do filme, na consulta de detalhes.
-- Título do país: o IMDb recebe o id do filme, o país e o idioma; o TMDB, só o id do filme (a mesma consulta de detalhes traz todas as traduções, e o país é escolhido na resposta); o TVmaze, o id da série; a IGDB, o id do jogo.
+- Título do país: o IMDb recebe o id do filme, o país e o idioma; o TMDB, só o id do filme (a mesma consulta de detalhes traz todas as traduções, e o país é escolhido na resposta); o TVmaze, o id da série (e, sem nome do país lá, o IMDb recebe o id IMDb da série, o país e o idioma; sem nome no IMDb e com a chave preenchida, o TMDB recebe o id IMDb da série e depois o id dela no TMDB, e o país é escolhido na resposta); a IGDB, o id do jogo.
 - **API GraphQL do IMDb** (`caching.graphql.imdb.com`): é a API que o próprio imdb.com usa, sem chave. Ela responde 403 sem os cabeçalhos `Origin: https://www.imdb.com` e `Referer: https://www.imdb.com/`, então o plugin os envia (o `User-Agent` é o do Obsidian). Cada resposta traz um aviso de que o uso público, comercial ou não pessoal dos dados não é permitido, e de que o uso limitado e não comercial segue as regras do IMDb ([Can I use IMDb data in my software?](https://help.imdb.com/article/imdb/general-information/can-i-use-imdb-data-in-my-software/G5JTRESSHJBBHTGX)). O plugin é para uso pessoal e faz no máximo duas consultas por filme cadastrado (diretores e título do país) e uma por nota atualizada; não use essa parte num contexto comercial. A API não é documentada e pode mudar: se ela falhar, a nota sai só com o título e sem diretor.
-- **TMDB** (`api.themoviedb.org`): API documentada, gratuita para uso não comercial com atribuição; o aviso e o logo que o TMDB pede ficam em **Créditos**, nas configurações. A busca recebe o texto e é sempre em inglês (`language=en-US`), sem títulos adultos. São no máximo duas consultas por filme cadastrado (a busca e os detalhes).
+- **TMDB** (`api.themoviedb.org`): API documentada, gratuita para uso não comercial com atribuição; o aviso e o logo que o TMDB pede ficam em **Créditos**, nas configurações. A busca recebe o texto e é sempre em inglês (`language=en-US`), sem títulos adultos. São no máximo duas consultas por filme cadastrado (a busca e os detalhes) e duas por série sem título do país no TVmaze e no IMDb (`/find` e `/tv/<id>`).
 - **HowLongToBeat** (`howlongtobeat.com`): o site não tem API pública. O plugin faz o que a própria página de busca faz: pede um token em `/api/search/site/init` e busca em `POST /api/search/site` com ele, mandando `Origin` e `Referer` do site. O site recebe o título do jogo. O token fica só em memória, por 10 minutos ou até um 403. Se o endereço da busca mudar, o plugin o procura nos scripts da página inicial. Tudo isso fica em `src/providers/hltb-session.ts`: quando o site mudar de novo, é o único arquivo a mexer. Se a busca falhar, `estimated_hours` fica vazio e editável.
 - O token do IGDB fica só em memória: é renovado antes de expirar ou depois de um 401, e nunca é gravado.
 - Sem telemetria.
@@ -476,7 +487,7 @@ Um idioma novo é um arquivo novo em `src/i18n/`, com todas as chaves de `src/i1
 | `src/modal/search-step.ts`, `search-state.ts`, `season-step.ts` | Busca com debounce, descartando respostas antigas; ano no fim da busca, ordem e destaque dos resultados; grade de temporadas. |
 | `src/modal/confirm-step.ts`, `confirm-fields.ts`, `confirm-values.ts`, `text-fields.ts` | Formulário por tipo, validação, banner de duplicata e criação da nota. |
 | `src/modal/chosen-preview.ts` | Capa grande e a escolha entre pôster da temporada e da série. |
-| `src/modal/cover-step.ts`, `rating-modal.ts` | Último passo do **Trocar capa** (capa atual e nova); pergunta da nota do **Terminei**. |
+| `src/modal/cover-step.ts`, `cover-choice.ts`, `rating-modal.ts` | Último passo do **Trocar capa** (capa atual e nova; a anterior para `.trash/`); a escolha de capa que vira padrão; pergunta da nota do **Terminei**. |
 | `src/modal/new-run.ts`, `new-run-modal.ts` | **Novo registro**: confere se a nota está concluída, pede início e onde (com a linha que vai para o histórico) e grava; usado pelo comando e pelo **Registrar de novo** do banner de duplicata. |
 | `src/modal/aliases-step.ts`, `update-aliases.ts` | Último passo e entrada do **Atualizar aliases da nota atual** (modal, ou gravação direta em livros, álbuns e sem país). |
 | `src/catalog/note-writer.ts` | Cria a nota: pasta, nome único no vault, capa, nota de referência, corpo e um único `vault.create`. |
@@ -488,7 +499,7 @@ Um idioma novo é um arquivo novo em `src/i18n/`, com todas as chaves de `src/i1
 | `src/catalog/tracklist.ts` | Funções puras da lista de faixas: duração, resumo, texto da seção e onde ela entra na nota (`replaceTracklistSection`). |
 | `src/catalog/history.ts`, `runs.ts` | Funções puras dos registros: linha do histórico (texto e leitura), onde ela entra na nota (`addToHistory`), `finished_dates` e as propriedades do **Novo registro** e do **Terminei**. |
 | `src/catalog/markdown.ts` | Linhas e títulos das seções que o plugin escreve (`## Faixas`, `## Histórico`), fora de blocos de código. |
-| `src/catalog/cover-download.ts`, `reference-note.ts` | Download da capa para os anexos; nota de referência do livro técnico. |
+| `src/catalog/cover-download.ts`, `reference-note.ts` | Download da capa (hosts de imagem) e gravação em `Covers/` com `@obsidian-plugins/covers` (tamanho, nome, pôster da série, arquivo idêntico, troca); nota de referência do livro técnico. |
 | `src/catalog/updates.ts`, `catalog-note.ts` | **Trocar capa**, **Terminei**, **Atualizar aliases** e **Novo registro** via `processFrontMatter` (e `vault.process` para a linha do histórico); leitura de uma nota do catálogo. |
 | `test/` | Testes de unidade (`pnpm --filter media-catalog test`): resposta do IMDb (título do país e diretores), busca, diretores, título do país e chave do TMDB, a opção da fonte de filmes, o `author` dos filmes (formulário, frontmatter, nome e duplicatas), akas do TVmaze, localizações da IGDB, regra dos aliases e a opção do país, linha e seção do histórico, `finished_dates` e propriedades do **Novo registro** e do **Terminei**, pastas por tipo e de série, nome único no vault e duplicatas nas subpastas. |
 | `src/ui/` | Peças do modal: card de resultado, capa com placeholder, capa atual da nota, botões de pôster, lista com teclado, estados de carregando, vazio e erro, linhas de formulário, lista de faixas e rótulo das edições. |
@@ -531,6 +542,7 @@ Requer Obsidian 1.13.0 ou superior, por causa das configurações declarativas.
 - O título do país depende de cada fonte: os nomes do TVmaze são da comunidade, a IGDB só tem algumas regiões, a API do IMDb não é documentada, e o TMDB só tem o título de um país quando alguém cadastrou a tradução dele. **Atualizar aliases da nota atual** nunca apaga um alias, então um título de país que ficou errado sai à mão.
 - **Atualizar faixas do álbum** substitui tudo entre `## Faixas` e o próximo título de nível 1 ou 2: um comentário seu escrito dentro da seção, sem título próprio, é substituído junto. Num template sem `## Impressões`, a seção vem no começo do corpo; se o texto seguinte do template não começar com um título `#` ou `##`, ele fica dentro da seção e seria trocado numa atualização.
 - A seção é reescrita no idioma atual do Obsidian: uma nota com `## Tracks` passa a ter `## Faixas` quando atualizada em português.
+- A capa anterior só vai para a `.trash/` quando é imagem e nenhuma outra nota tem link para ela. Uma imagem citada só como texto em outra nota (um `<img src>` em HTML) não conta como uso e iria junto; ela continua na `.trash/`, de onde pode voltar.
 - **Terminei**, **Trocar capa** e a limpeza do `reference` quando a nota de referência falha usam `processFrontMatter`, que reescreve o YAML no estilo do Obsidian: aspas e valores vazios podem mudar de formato. O Bases lê os dois.
 - Só os tipos `movie`, `series`, `game`, `book` e `album`. Notas com outro `kind` não ativam **Trocar capa** nem **Terminei**; **Atualizar faixas do álbum** só aparece com `kind: album`.
 - O diretor vem da linha "Director" do IMDb, que inclui diretores não creditados, ou da equipe com a função "Director" no TMDB. Ajuste no formulário quando quiser só os creditados.

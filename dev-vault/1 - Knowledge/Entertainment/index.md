@@ -3,7 +3,7 @@
 O plugin busca filmes, séries, livros, jogos e álbuns na internet e cria notas em `1 - Knowledge/Entertainment/DB/`. As notas da tabela **Dados** são fictícias; as buscas dos testes usam obras reais só como termo de busca.
 
 > [!warning] Apague as notas criadas nos testes antes de commitar
-> Os testes criam notas e capas com títulos reais (`the-matrix.md`, `ok-computer.md`, `Attachments/the-matrix-cover.jpg`…). Elas **não** vão para o git: antes do commit, apague tudo em `DB/`, `Attachments/` e `_References/Books/` que não esteja na tabela abaixo (`git status dev-vault` mostra o que sobrou).
+> Os testes criam notas e capas com títulos reais (`the-matrix.md`, `ok-computer.md`, `Attachments/Covers/the-matrix-cover.jpg`…). Elas **não** vão para o git: antes do commit, apague tudo em `DB/`, `Attachments/` (inclusive `Covers/`) e `_References/Books/` que não esteja na tabela abaixo (`git status dev-vault` mostra o que sobrou).
 
 ## Dados
 
@@ -14,7 +14,7 @@ O plugin busca filmes, séries, livros, jogos e álbuns na internet e cria notas
 | `DB/` (jogos) | [[semente-eterna\|Semente Eterna]] (done, 42 horas, **sem** `aliases`), [[jardineiro-espacial\|Jardineiro Espacial]] (dropped, com o alias `JE` adicionado à mão) |
 | `DB/` (livros) | [[refatorando-canteiros\|Refatorando Canteiros]] (técnico, com `reference`), [[o-livro-das-mudas\|O Livro das Mudas]] (backlog) |
 | `DB/` (álbuns) | [[os-samambaias\|Os Samambaias]] (homônimo da banda Os Samambaias, done, vinil, `## Faixas` com dois discos), [[mare-de-musgo\|Maré de Musgo]] (Lia Broto, in-progress, Spotify, **sem** `## Faixas`), [[raizes-aereas\|Raízes Aéreas]] (EP do Coletivo Orvalho, backlog, `## Faixas` com uma faixa sem duração e outra de mais de uma hora, `tracks: 4`) |
-| `Attachments/` | `girassois-em-marte-cover.png`, capa local (retângulo verde 200×300) |
+| `Attachments/Covers/` | `girassois-em-marte-cover.png`, capa local (retângulo verde 200×300) |
 | `Software Development/_References/Books/` | [[1 - Knowledge/Software Development/_References/Books/refatorando-canteiros\|referência]] do livro técnico |
 | `Game Dev/_References/Books/` | só um `index.md`: segunda área para o campo **Área** |
 | `_Templates/media.md` | template do catálogo (pasta de templates: `_Templates`) |
@@ -91,7 +91,7 @@ O plugin busca filmes, séries, livros, jogos e álbuns na internet e cria notas
 - [ ] Coletâneas e ao vivo: `radiohead` não lista coletâneas nem álbuns ao vivo. Com **Incluir coletâneas e álbuns ao vivo** ligado, eles aparecem (só no MusicBrainz). Trilhas sonoras aparecem com a opção desligada ou ligada.
 - [ ] Sem capa no Cover Art Archive: escolha um resultado do MusicBrainz cujo card veio sem miniatura (ícone de imagem ausente). Depois de "Procurando a capa…", o formulário mostra a capa do iTunes (URL em `isN-ssl.mzstatic.com`, 600×600). Com **Capas do iTunes** desligado, feche e abra o modal e escolha o mesmo álbum: o formulário avisa que a nota é criada sem capa.
 - [ ] Fonte iTunes (Obsidian em português do Brasil, loja brasileira): `acabou chorare` traz títulos sem " - EP" ou " - Single", número de faixas e capa 600×600. A linha da fonte é `- iTunes: <link>` sem `uo=` no link. O ano pode ser o de uma remasterização: confira no formulário.
-- [ ] Baixar a capa: **Baixar para os anexos** em OK Computer salva `Attachments/ok-computer-cover.jpg`. O Cover Art Archive redireciona para `archive.org` e depois para um servidor `*.archive.org`, todos na lista.
+- [ ] Baixar a capa: **Baixar para os anexos** em OK Computer salva `Attachments/Covers/ok-computer-cover.jpg` (500 px, dentro do limite: o arquivo é o mesmo da URL, sem reconverter). O Cover Art Archive redireciona para `archive.org` e depois para um servidor `*.archive.org`, todos na lista.
 - [ ] Host bloqueado: na aba Network, as imagens de álbuns vêm só de `coverartarchive.org`, `archive.org`, `*.archive.org` e `is1-ssl` a `is5-ssl.mzstatic.com`. Se uma capa do iTunes vier de um host fora da lista (outro `mzstatic.com`), o card e a confirmação mostram o ícone de imagem ausente e nenhuma requisição vai para esse host: anote o host para avaliar a inclusão na lista.
 - [ ] **Trocar capa** em [[os-samambaias]]: a busca é do tipo Álbum com `Os Samambaias` (o artista não se repete) e já buscando. Troque temporariamente `title`, `author` e `year` por `OK Computer`, `Radiohead` e `1997`: a busca vira `OK Computer Radiohead`, o de 1997 vem destacado, e "Procurando a capa…" aparece antes de **Atual** e **Nova**. Restaure a nota (`Os Samambaias`, `Os Samambaias`, `1994`, `cover: ""`).
 - [ ] **Terminei** em [[mare-de-musgo]] grava `status: done`, `finished` e `rating`. Restaure a nota depois (`in-progress`, `rating` e `finished` vazios).
@@ -126,15 +126,16 @@ Os álbuns do dev-vault são fictícios: para buscar, troque temporariamente `ti
 
 ## Aliases e título alternativo
 
-Os títulos por país vêm do IMDb (filmes), do TVmaze (séries) e da IGDB (jogos). Depois de cada teste, apague a nota criada ou restaure a nota com `git checkout -- "dev-vault/1 - Knowledge/Entertainment/DB/<nota>.md"`.
+Os títulos por país vêm do IMDb ou do TMDB (filmes), do TVmaze, com o IMDb e o TMDB de reserva (séries), e da IGDB (jogos). Depois de cada teste, apague a nota criada ou restaure a nota com `git checkout -- "dev-vault/1 - Knowledge/Entertainment/DB/<nota>.md"`.
 
 - [ ] **País do título alternativo** lista "Nenhum" e os países pelo nome, com o código (`Brasil (BR)`, `Japão (JP)`), em ordem alfabética. Em inglês, os nomes vêm em inglês (`Brazil (BR)`).
 - [ ] Com "Nenhum": `interstellar` cria `aliases: ["Interstellar"]` logo depois de `title`.
 - [ ] Com **Brasil (BR)**: `interstellar` cria `aliases: ["Interstellar", "Interestelar"]`, e `matrix` cria `aliases: ["The Matrix", "Matrix"]`.
 - [ ] Com **Portugal (PT)**: `interstellar` cria só `aliases: ["Interstellar"]` (o título em Portugal é o mesmo).
 - [ ] Com **Japão (JP)**: `spirited away` cria `aliases: ["Spirited Away", "千と千尋の神隠し"]`.
-- [ ] Série com **Brasil (BR)**: `lost`, temporada 1 → `title: "Lost (S01)"` e `aliases: ["Lost (S01)", "Perdidos (S01)"]`. Com **Portugal (PT)**, `breaking bad` temporada 2 → `aliases: ["Breaking Bad (S02)", "Ruptura Total (S02)"]`.
-- [ ] Série sem nome no país: com **Brasil (BR)**, `breaking bad` → só `aliases: ["Breaking Bad (S02)"]`.
+- [ ] Série com **Brasil (BR)**: `lost`, temporada 1 → `title: "Lost (S01)"` e `aliases: ["Lost (S01)", "Perdidos (T01)"]` (o título fica com `S`, o alias em português com `T`). `the office` (NBC), temporada 2 → `aliases: ["The Office (S02)", "Vida de Escritório (T02)"]`. Com **Portugal (PT)**, `breaking bad` temporada 2 → `aliases: ["Breaking Bad (S02)", "Ruptura Total (T02)"]`. Com **Alemanha (DE)**, a letra continua `S`.
+- [ ] Série sem nome no país no TVmaze: com **Brasil (BR)**, `squid game` temporada 1 pergunta ao IMDb pelo código da série (aba Network: um POST para `caching.graphql.imdb.com` depois do `akas`) e cria `aliases: ["Squid Game (S01)", "Round 6 (T01)"]`. Se o IMDb recusar (403), a nota sai só com o título, sem erro. `breaking bad` (o IMDb dá o mesmo título) → só `aliases: ["Breaking Bad (S02)"]`.
+- [ ] TMDB de reserva: com a **Chave do TMDB** preenchida e o IMDb sem resposta (403, ou sem nome para o país), `squid game` temporada 1 com **Brasil (BR)** pede ao TMDB `/find/tt10919420` e `/tv/<id>` (aba Network, depois do `akas` e do POST do IMDb) e cria `aliases: ["Squid Game (S01)", "Round 6 (T01)"]`. Sem chave, nenhuma requisição vai para `api.themoviedb.org`.
 - [ ] Jogo com **Japão (JP)** (IGDB configurada): um jogo com nome japonês na IGDB (`resident evil` de 1996, "Biohazard") ganha o segundo alias; um jogo sem localização do Japão fica só com o título. Anote o resultado.
 - [ ] Livro e álbum com **Brasil (BR)**: só o título em `aliases`, sem consulta (aba Network: nada para `caching.graphql.imdb.com`).
 - [ ] Sem rede no fim: faça a busca, escolha o filme, desligue a internet e **Criar nota**. A nota sai com `aliases: ["<título>"]`, sem erro nem aviso (no máximo 8 segundos de espera). Religue a internet.
@@ -148,7 +149,8 @@ O Obsidian regrava o frontmatter inteiro ao atualizar (`processFrontMatter`): as
 - [ ] País "Nenhum", em [[semente-eterna]] (sem `aliases`): o comando grava `aliases` com `Semente Eterna` logo depois de `title`, e o resto do frontmatter fica na mesma ordem. Restaure a nota.
 - [ ] País **Brasil (BR)**, em [[samambaia-o-retorno]]: troque `title` por `Interstellar` e `year` por `2014`. O comando abre **Atualizar aliases** com o tipo Filme travado, a busca `Interstellar` já rodando e o de 2014 destacado. Escolha o resultado: "Procurando o título alternativo (Brasil (BR))…", depois **Título alternativo** `Interestelar`, **Aliases agora** `Samambaia: O Retorno` e **Aliases depois** `Interstellar · Interestelar · Samambaia: O Retorno`. **Atualizar aliases** (ou ⌘↵) grava essa lista e mostra o aviso. Restaure a nota.
 - [ ] Rode o comando de novo na mesma nota, antes de restaurar: **Atualizar aliases** fica desativado com "A nota já tem esses aliases.".
-- [ ] Série: em [[horta-selvagem-s02]], troque `title` por `Lost (S02)`. A busca é `Lost`, não há passo de temporada, e **Aliases depois** mostra `Lost (S02) · Perdidos (S02) · Horta Selvagem (S02)`. Restaure a nota.
+- [ ] Alias antigo com `S`: crie `the office` temporada 2 com **Brasil (BR)**, troque `aliases` por `["The Office (S02)", "Vida de Escritório (S02)", "Escritório"]` e rode o comando. **Aliases depois** é `The Office (S02) · Vida de Escritório (T02) · Escritório`: o alias antigo é trocado no mesmo lugar, sem duplicar, e `Escritório` fica. Apague a nota depois.
+- [ ] Série: em [[horta-selvagem-s02]], troque `title` por `Lost (S02)`. A busca é `Lost`, não há passo de temporada, e **Aliases depois** mostra `Lost (S02) · Perdidos (T02) · Horta Selvagem (S02)`. Restaure a nota.
 - [ ] Nada encontrado: com **Argentina (AR)** em [[samambaia-o-retorno]] (título `Interstellar` temporário), **Título alternativo** mostra o título se o IMDb tiver um para a Argentina, ou "Nenhum encontrado."/"Igual ao título."; nenhum alias é apagado.
 - [ ] Livro ([[o-livro-das-mudas]]) e álbum ([[os-samambaias]]) com **Brasil (BR)**: o comando não abre modal, só avisa.
 - [ ] **Voltar** no último passo volta para a busca; Esc fecha sem gravar.
@@ -188,6 +190,16 @@ Depois de cada teste, restaure a nota com `git checkout -- "dev-vault/1 - Knowle
 - [ ] Em [[horta-selvagem-s02]], a busca é do tipo Série com `Horta Selvagem`, sem o `(S02)` do título, e a temporada 2 vem pré-selecionada.
 - [ ] Série com pôster de temporada: troque temporariamente `title` de [[horta-selvagem-s02]] por `Breaking Bad (S02)`. A busca é `Breaking Bad`; no último passo aparecem **Pôster da temporada** e **Pôster da série**, e **Nova** acompanha a escolha. Restaure `title: "Horta Selvagem (S02)"` e `cover: ""`.
 - [ ] Uma nota com `kind: movie` fora de `DB/` também aceita o comando.
+
+## Capas baixadas
+
+- [ ] Escolha lembrada: em **Adicionar ao catálogo**, mude **Capa** para **Baixar para os anexos** e feche sem criar. Abra de novo e chegue ao formulário: já vem **Baixar para os anexos**, e Configurações → Media Catalog → **Baixar capas por padrão** está ligado. Volte para **Manter o link**: a opção desliga. O **Trocar capa** começa com a mesma escolha.
+- [ ] Tamanho: `the matrix` (IMDb, `_V1_SX500.jpg`) com **Baixar**: `Attachments/Covers/the-matrix-cover.jpg` igual ao arquivo da URL (`curl -s <url> | shasum` e `shasum` do arquivo dão o mesmo). Uma capa com mais de 1200 px no lado maior vira JPG com 1200 px (`sips -g pixelWidth -g pixelHeight <arquivo>`).
+- [ ] Pôster da série compartilhado: **Série** `breaking bad`, temporada 1, **Pôster da série** e **Baixar**: `Attachments/Covers/breaking-bad-cover.jpg`. Temporada 2 do mesmo jeito: a nota aponta para o mesmo `breaking-bad-cover.jpg`, sem arquivo novo (nem `-2`), e nada é baixado (aba Network). Temporada 3 com **Pôster da temporada**: `breaking-bad-s03-cover.jpg`.
+- [ ] Trocar capa de uma temporada que divide o pôster: na `breaking-bad-s02`, **Trocar capa** com **Pôster da temporada** e **Baixar**: a nota passa a `breaking-bad-s02-cover.jpg`, e `breaking-bad-cover.jpg` fica em `Covers/` (a temporada 1 ainda aponta para ele). Na `breaking-bad-s01`, troque para o pôster da temporada: agora `breaking-bad-cover.jpg` vai para `.trash/Attachments/Covers/`.
+- [ ] Trocar pela mesma imagem com **Baixar**: nenhum arquivo novo, a nota continua no mesmo arquivo (os bytes são iguais).
+- [ ] Trocar uma capa baixada por outra: o arquivo novo nasce `-cover-2`, a nota aponta para ele, o antigo vai para `.trash/Attachments/Covers/` e o novo fica `-cover` (veja no Finder). Trocar uma capa baixada por **Manter o link** também manda o arquivo para a `.trash/`.
+- [ ] Apague as notas e capas criadas (`git status dev-vault`).
 
 ## Terminei
 

@@ -7,11 +7,15 @@ import {
 	authorize,
 	createTmdb,
 	detailsUrl,
+	findShowUrl,
+	parseFoundShow,
 	parseTmdbDirectors,
 	parseTmdbSearch,
 	pickTmdbTitle,
 	posterUrl,
 	searchUrl,
+	showDetailsUrl,
+	tmdbShowTitle,
 } from '../src/providers/tmdb';
 import { writeSetting } from '../src/settings/bindings';
 import { defaultSettings, normalizeSettings } from '../src/settings/settings';
@@ -206,6 +210,68 @@ describe('TMDB: title of a country', () => {
 	test('anything else gives null', () => {
 		assert.equal(pickTmdbTitle(null, 'BR'), null);
 		assert.equal(pickTmdbTitle(details({ translations: 'nope', original_language: 'en' }), 'FR'), null);
+	});
+});
+
+/** A fictional TV show, shaped like TMDB's TV details with the translations. */
+function showDetails(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+	return {
+		id: 4321,
+		name: 'Wild Garden',
+		original_name: 'Horta Selvagem',
+		original_language: 'pt',
+		translations: {
+			translations: [
+				{ iso_3166_1: 'BR', iso_639_1: 'pt', data: { name: '' } },
+				{ iso_3166_1: 'PT', iso_639_1: 'pt', data: { name: 'Horta Brava' } },
+				{ iso_3166_1: 'US', iso_639_1: 'en', data: { name: '' } },
+				{ iso_3166_1: 'DE', iso_639_1: 'de', data: { name: 'Wilder Garten', title: 'not a TV field' } },
+			],
+		},
+		...overrides,
+	};
+}
+
+describe('TMDB: name of a TV show in a country', () => {
+	test('found by its IMDb id, then the TV details with the translations', () => {
+		assert.equal(findShowUrl('tt7654321'), 'https://api.themoviedb.org/3/find/tt7654321?external_source=imdb_id&language=en-US');
+		assert.equal(showDetailsUrl('4321'), 'https://api.themoviedb.org/3/tv/4321?append_to_response=translations&language=en-US');
+	});
+
+	test('the first TV show of a /find answer; movies found by the id do not count', () => {
+		assert.equal(parseFoundShow({ movie_results: [], tv_results: [{ id: 4321, name: 'Wild Garden' }] }), '4321');
+		assert.equal(parseFoundShow({ movie_results: [{ id: 987654 }], tv_results: [] }), undefined);
+		assert.equal(parseFoundShow({ tv_results: [{ id: 'x' }] }), undefined);
+		assert.equal(parseFoundShow(null), undefined);
+	});
+
+	test('TV shows read `name` and `original_name`', () => {
+		assert.equal(pickTmdbTitle(showDetails(), 'PT', 'tv'), 'Horta Brava');
+		assert.equal(pickTmdbTitle(showDetails(), 'DE', 'tv'), 'Wilder Garten');
+		assert.equal(pickTmdbTitle(showDetails(), 'BR', 'tv'), 'Horta Selvagem');
+		assert.equal(pickTmdbTitle(showDetails(), 'US', 'tv'), 'Wild Garden');
+		assert.equal(pickTmdbTitle(showDetails({ original_language: 'en' }), 'BR', 'tv'), null);
+	});
+
+	test('asks /find, then the details of the show it gives', async () => {
+		const asked: string[] = [];
+		const get = (url: string): Promise<unknown> => {
+			asked.push(url);
+			return Promise.resolve(url.includes('/find/') ? { tv_results: [{ id: 4321 }] } : showDetails());
+		};
+		assert.equal(await tmdbShowTitle(get, 'tt7654321', 'PT'), 'Horta Brava');
+		assert.deepEqual(asked, [findShowUrl('tt7654321'), showDetailsUrl('4321')]);
+	});
+
+	test('an id TMDB does not know, or not an IMDb id: null, with no details call', async () => {
+		const asked: string[] = [];
+		const get = (url: string): Promise<unknown> => {
+			asked.push(url);
+			return Promise.resolve({ tv_results: [] });
+		};
+		assert.equal(await tmdbShowTitle(get, 'tt7654321', 'BR'), null);
+		assert.equal(await tmdbShowTitle(get, '../movie/1', 'BR'), null);
+		assert.deepEqual(asked, [findShowUrl('tt7654321')]);
 	});
 });
 

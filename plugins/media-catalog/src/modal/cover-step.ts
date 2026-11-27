@@ -1,22 +1,25 @@
+import { swapCover } from '@obsidian-plugins/covers';
 import { ButtonComponent, Notice } from 'obsidian';
-import type { DropdownComponent } from 'obsidian';
-import { downloadCover } from '../catalog/cover-download';
+import type { DropdownComponent, TFile } from 'obsidian';
+import { coverSlug, downloadCover } from '../catalog/cover-download';
 import { setCover } from '../catalog/updates';
-import { CLS } from '../constants';
+import { CLS, COVER_KEY } from '../constants';
 import { t } from '../i18n';
 import type { CatalogNoteInfo } from '../types';
 import { coverChoiceRow, noCoverRow } from '../ui/cover-row';
 import { renderCurrentCover } from '../ui/current-cover';
 import { modEnterLabel, renderInstructions } from '../ui/instructions';
 import { renderChosenPreview } from './chosen-preview';
-import { coverUrlOf } from './confirm-values';
+import { coverUrlOf, isSeriesPoster } from './confirm-values';
 import type { ConfirmInput } from './confirm-values';
+import { rememberDownload } from './cover-choice';
 import { isSubmitKey } from './steps';
 import type { Step, StepHost } from './steps';
 
 /**
  * Cover mode: the note's current cover next to the chosen one, "Keep the
- * link" / "Download" and "Update cover".
+ * link" / "Download" and "Update cover". A downloaded cover the note had
+ * goes to `.trash/` once replaced, unless another note uses it.
  */
 export class CoverStep implements Step {
 	readonly title = t('modal.cover.title');
@@ -53,6 +56,7 @@ export class CoverStep implements Step {
 		if (this.url) {
 			this.choice = coverChoiceRow(form, this.download, (download) => {
 				this.download = download;
+				rememberDownload(this.host.context, download);
 				this.updateButton();
 			}).control;
 		} else {
@@ -86,7 +90,7 @@ export class CoverStep implements Step {
 		this.active = false;
 	}
 
-	/** Keeping the link the note already has: nothing would change. A download always makes a new file. */
+	/** Keeping the link the note already has: nothing would change. A download is always offered (it may give a new file). */
 	private isUnchanged(): boolean {
 		return !this.download && this.url !== null && this.url === this.note.cover;
 	}
@@ -105,21 +109,28 @@ export class CoverStep implements Step {
 	private async submit(): Promise<void> {
 		const url = this.url;
 		if (!url || !this.canSubmit()) return;
-		const { app } = this.host.context;
+		const { app, settings } = this.host.context;
 		const { file, title } = this.note;
 		this.setSaving(true);
 
-		let value = url;
+		let next: TFile | string = url;
+		const naming = coverSlug(file.path, isSeriesPoster(this.input, url));
 		if (this.download) {
 			try {
-				value = await downloadCover(app, url, file.basename, file.path);
+				next = await downloadCover(app, settings, url, file.path, naming.shared);
 			} catch (error) {
 				console.error('Media Catalog: could not download the cover', error);
 				new Notice(t('notice.downloadFailed'));
 			}
 		}
 		try {
-			await setCover(app, file, value);
+			await swapCover(app, {
+				note: file,
+				property: COVER_KEY,
+				slug: naming.slug,
+				next,
+				write: (value) => setCover(app, file, value),
+			});
 		} catch (error) {
 			console.error('Media Catalog: could not update the cover', error);
 			new Notice(t('notice.coverFailed', { name: title }));

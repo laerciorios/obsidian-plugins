@@ -50,6 +50,8 @@ export interface SearchResult {
 		albumType?: 'album' | 'ep';
 		/** Albums: number of tracks, when the source gives it. */
 		trackCount?: number;
+		/** Series from TVmaze: the IMDb id of the show ("tt0903747"), for its title in a country. */
+		imdbId?: string;
 	};
 }
 
@@ -161,7 +163,11 @@ export interface CatalogDraft {
 	recommendedBy: string;
 	/** Technical book: area folder (vault path) that holds `_References/Books`. Null: no reference note. */
 	referenceArea: string | null;
-	cover: { url: string | null; download: boolean };
+	/**
+	 * `shared`: the URL is the series poster of a season (not an image of the
+	 * season), so a download is `<series slug>-cover`, reused by every season.
+	 */
+	cover: { url: string | null; download: boolean; shared?: boolean };
 	source: { provider: ProviderId; name: string; url: string | null };
 	/** Albums: tracklist written in `## Faixas`; null when disabled, unavailable or not an album. */
 	tracks: Track[] | null;
@@ -171,6 +177,8 @@ export interface CatalogDraft {
 	 * without localized titles, nothing found, or the lookup failed.
 	 */
 	localizedTitle: string | null;
+	/** Country of `localizedTitle`: its language picks the season letter of the alias ("T01" in Portuguese). */
+	aliasCountry?: AliasCountry | '';
 }
 
 export interface CatalogSettings {
@@ -187,7 +195,10 @@ export interface CatalogSettings {
 	addSourceLink: boolean;
 	/** Status suggested for catalog notes (backlog is a destination, not a status of the form). */
 	defaultStatus: CatalogStatus;
+	/** "Download to attachments" pre-selected in the forms; the last choice made in a form. */
 	downloadCovers: boolean;
+	/** Downloaded covers go to this folder inside the attachments folder ("" for that folder itself). */
+	coversFolder: string;
 	/** Source selected first when searching movies. */
 	movieSource: MovieSource;
 	bookSource: BookSource;

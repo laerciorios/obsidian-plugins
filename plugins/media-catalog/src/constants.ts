@@ -80,7 +80,8 @@ export const REFERENCE_TAGS = ['reference', 'book'] as const;
 export const REFERENCE_READING_LABEL = 'Leitura';
 export const REFERENCE_SECTIONS = ['## Resumo', '## Notas pessoais'] as const;
 
-export const COVER_SUFFIX = '-cover';
+/** Frontmatter key of the cover: a URL or `[[<name>-cover.jpg]]`. */
+export const COVER_KEY = 'cover';
 
 /** Albums: optional frontmatter key with the number of tracks, written right after `year` when enabled. */
 export const ALBUM_TRACKS_KEY = 'tracks';
@@ -186,6 +187,13 @@ export const ALIAS_COUNTRIES = {
 } as const;
 export type AliasCountry = keyof typeof ALIAS_COUNTRIES;
 export const ALIAS_COUNTRY_CODES = Object.keys(ALIAS_COUNTRIES) as AliasCountry[];
+/**
+ * Season letter of the alias in a country's title, by the country's language
+ * ("Round 6 (T01)": temporada). Note data, never translated with the UI;
+ * languages not listed keep "S", as the note title does.
+ */
+export const SEASON_LETTERS: Readonly<Record<string, string>> = { pt: 'T' };
+export const DEFAULT_SEASON_LETTER = 'S';
 /** Kinds whose sources know titles by country. Books and albums keep the title only. */
 export const LOCALIZED_KINDS = ['movie', 'series', 'game'] as const;
 /** Past this, the alternative title is given up and the note is written without it. */

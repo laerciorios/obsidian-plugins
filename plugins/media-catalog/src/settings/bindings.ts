@@ -1,6 +1,6 @@
 import { ALBUM_SOURCES, BOOK_SOURCES, CATALOG_STATUSES, HLTB_MEASURES, MOVIE_SOURCES } from '../constants';
 import type { CatalogSettings } from '../types';
-import { aliasCountry, backlogFolder, catalogFolder, flag, oneOf, text, vaultPath } from './settings';
+import { aliasCountry, backlogFolder, catalogFolder, flag, oneOf, subfolder, text, vaultPath } from './settings';
 
 /**
  * Settings edited through declarative controls. The keys are the settings
@@ -16,6 +16,7 @@ export const CONTROL_KEYS = [
 	'addSourceLink',
 	'defaultStatus',
 	'downloadCovers',
+	'coversFolder',
 	'movieSource',
 	'bookSource',
 	'albumSource',
@@ -60,6 +61,9 @@ const WRITERS: { [K in ControlKey]: (settings: CatalogSettings, value: unknown) 
 	},
 	downloadCovers: (settings, value) => {
 		settings.downloadCovers = flag(value, settings.downloadCovers);
+	},
+	coversFolder: (settings, value) => {
+		settings.coversFolder = subfolder(value, settings.coversFolder);
 	},
 	movieSource: (settings, value) => {
 		settings.movieSource = oneOf(value, MOVIE_SOURCES, settings.movieSource);

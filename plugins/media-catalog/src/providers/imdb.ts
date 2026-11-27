@@ -126,6 +126,20 @@ export function titleHeaders(country: AliasCountry): Record<string, string> {
 	return { ...GRAPHQL_HEADERS, 'x-imdb-user-country': country, 'x-imdb-user-language': ALIAS_COUNTRIES[country] };
 }
 
+/** Whether `id` is an IMDb title id ("tt0903747"). */
+export function isImdbId(id: string | undefined): id is string {
+	return id !== undefined && TITLE_ID.test(id);
+}
+
+/**
+ * Title of IMDb `id` as shown in `country` (null for an id that is not
+ * "tt…" or unknown). Also used for series, by their IMDb id from TVmaze.
+ */
+export async function imdbLocalizedTitle(id: string, country: AliasCountry): Promise<string | null> {
+	if (!isImdbId(id)) return null;
+	return parseImdbTitle(await postJson(GRAPHQL_URL, titleQuery(id), 'application/json', titleHeaders(country)));
+}
+
 export function createImdb(): Provider {
 	// Picking the same film again (Back, or a new modal) asks once. Failures are retried.
 	const directorCache = new PromiseCache<string[]>({ max: 50, ttlMs: 10 * 60_000 });
@@ -147,9 +161,7 @@ export function createImdb(): Provider {
 			});
 		},
 		async localizedTitle(result: SearchResult, country: AliasCountry): Promise<string | null> {
-			const id = result.externalId;
-			if (!TITLE_ID.test(id)) return null;
-			return parseImdbTitle(await postJson(GRAPHQL_URL, titleQuery(id), 'application/json', titleHeaders(country)));
+			return imdbLocalizedTitle(result.externalId, country);
 		},
 	};
 }

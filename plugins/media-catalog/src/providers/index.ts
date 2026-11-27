@@ -37,7 +37,7 @@ export function createProviders(deps: ProviderDeps): Provider[] {
 	return [
 		createImdb(),
 		createTmdb(deps.tmdbKey),
-		createTvmaze(),
+		createTvmaze(deps.tmdbKey),
 		createOpenLibrary(),
 		createGoogleBooks(deps.googleBooksKey),
 		createIgdb(deps.igdbCredentials),

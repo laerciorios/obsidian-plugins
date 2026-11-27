@@ -1,4 +1,5 @@
 import type { App, SettingDefinitionItem, TFile } from 'obsidian';
+import { DEFAULT_COVERS_SUBFOLDER, hasHiddenPart } from '@obsidian-plugins/covers';
 import { BACKLOG_TAG, CATALOG_STATUSES, CLS, CATALOG_TAG, DEFAULT_BACKLOG_FOLDER, HLTB_MEASURES, DEFAULT_FOLDER, DEFAULT_TEMPLATE_NAME, IMPRESSIONS_HEADING } from '../constants';
 import { t } from '../i18n';
 import type { AlbumSource, BookSource, CatalogSettings, MovieSource } from '../types';
@@ -106,6 +107,16 @@ export function settingDefinitions(context: DefinitionContext): SettingDefinitio
 					name: t('settings.downloadCovers.name'),
 					desc: t('settings.downloadCovers.desc'),
 					control: { type: 'toggle', key: 'downloadCovers' },
+				},
+				{
+					name: t('settings.coversFolder.name'),
+					desc: t('settings.coversFolder.desc'),
+					control: {
+						type: 'text',
+						key: 'coversFolder',
+						placeholder: DEFAULT_COVERS_SUBFOLDER,
+						validate: (value: string) => (hasHiddenPart(value) ? t('settings.coversFolder.hidden') : undefined),
+					},
 				},
 			],
 		},

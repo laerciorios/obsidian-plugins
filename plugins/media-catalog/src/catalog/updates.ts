@@ -1,4 +1,6 @@
 import type { App, TFile } from 'obsidian';
+import { COVER_KEY } from '../constants';
+import type { AliasCountry } from '../constants';
 import type { MediaKind } from '../types';
 import { aliasesChanged, nextAliases, placeAliases } from './aliases';
 import { frontmatterOf } from './catalog-note';
@@ -16,7 +18,7 @@ import type { NewRunChoice } from './runs';
 /** `cover` becomes a URL, `[[<name>-cover.jpg]]` or "". */
 export async function setCover(app: App, file: TFile, cover: string): Promise<void> {
 	await app.fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => {
-		frontmatter.cover = cover;
+		frontmatter[COVER_KEY] = cover;
 	});
 }
 
@@ -50,11 +52,17 @@ export async function startNewRun(app: App, file: TFile, choice: NewRunChoice): 
  * every alias the note had (nextAliases); a note without the key gets it
  * right after `title`. False when nothing would change: the file is not written.
  */
-export async function updateAliases(app: App, file: TFile, kind: MediaKind, localized: string | null): Promise<boolean> {
+export async function updateAliases(
+	app: App,
+	file: TFile,
+	kind: MediaKind,
+	localized: string | null,
+	country: AliasCountry | '' = '',
+): Promise<boolean> {
 	const cached = frontmatterOf(app, file) ?? {};
-	if (!aliasesChanged(cached.aliases, nextAliases(cached, kind, localized))) return false;
+	if (!aliasesChanged(cached.aliases, nextAliases(cached, kind, localized, country))) return false;
 	await app.fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => {
-		placeAliases(frontmatter, nextAliases(frontmatter, kind, localized));
+		placeAliases(frontmatter, nextAliases(frontmatter, kind, localized, country));
 	});
 	return true;
 }
