@@ -6,7 +6,8 @@ import { t } from '../i18n';
 /**
  * What an <img> may show for a cover value: an https URL as it is, or a
  * link to an attachment of the vault (`[[cover.webp]]`). Null otherwise. The
- * plugin never downloads images: the modal only shows them.
+ * modal only shows them: an image is downloaded only when the user picks
+ * "Download to attachments" (see ../vault/covers.ts).
  */
 export function coverSource(app: App, value: string, from = ''): string | null {
 	const cover = value.trim();

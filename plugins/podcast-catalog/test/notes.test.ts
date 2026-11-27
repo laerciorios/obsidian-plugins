@@ -27,6 +27,7 @@ describe('episode frontmatter', () => {
 			areas: [],
 			sourceUrl: 'https://radiopixel.example/2026/03/orbita-321/',
 			cover: '',
+			downloadCover: false,
 			chapters: [],
 			description: '',
 		});
@@ -69,6 +70,7 @@ describe('episode frontmatter', () => {
 			areas: ['[[Areas/Jogos/index|Jogos]]'],
 			sourceUrl: '',
 			cover: 'https://x.example/a.jpg',
+			downloadCover: true,
 			chapters: [],
 			description: '',
 		});

@@ -87,6 +87,15 @@ export const ptBR: Translation<typeof en> = {
 	'form.cover.usePodcast': 'Usar a capa do podcast',
 	'form.cover.usePodcastDesc': 'Deixa a capa vazia: a galeria mostra a capa do podcast. Fica lembrado para este podcast.',
 	'form.coverUrl.name': 'Link da capa',
+	'form.coverFile.name': 'Salvar a capa',
+	'form.coverFile.desc':
+		'Manter o link da imagem ou salvá-la na pasta das capas (imagem com mais de 1200 px é reduzida), para o vault funcionar offline. O próximo formulário começa com esta escolha.',
+	'form.coverFile.descNew':
+		'Manter os links das imagens ou salvá-las na pasta das capas (imagem com mais de 1200 px é reduzida), para o vault funcionar offline: a arte do episódio e a capa do podcast novo. O próximo formulário começa com esta escolha.',
+	'form.coverFile.descPodcast':
+		'Manter o link da capa do canal ou salvá-la na pasta das capas (imagem com mais de 1200 px é reduzida), para o vault funcionar offline. O próximo formulário começa com esta escolha.',
+	'form.coverFile.url': 'Manter o link',
+	'form.coverFile.download': 'Baixar para os anexos',
 	'form.extras.heading': 'Da descrição do feed',
 	'form.extras.description': 'Descrição',
 	'form.extras.chapters': 'Capítulos ({count})',
@@ -147,6 +156,7 @@ export const ptBR: Translation<typeof en> = {
 	'notice.podcastCreated': 'Podcast criado: {name}',
 	'notice.podcastFailed': 'Não consegui criar o podcast. Veja o console para detalhes.',
 	'notice.podcastExists': '{name} já está no vault: usando o existente.',
+	'notice.coverFailed': 'Não foi possível baixar a capa: a nota fica com o link.',
 	'notice.templateMissing': 'Template "{template}" não encontrado: a nota foi criada sem ele.',
 	'notice.noFeeds': 'Nenhum podcast acompanhado com feed https em {folder}.',
 	'notice.refreshing': 'Atualizando feeds: {done} de {total}…',
@@ -162,6 +172,14 @@ export const ptBR: Translation<typeof en> = {
 	'settings.podcastTemplate.desc': 'Usado nos podcasts criados pelo plugin. Nome de uma nota na pasta do plugin nativo Modelos, ou um caminho no vault.',
 	'settings.openAfterCreate.name': 'Abrir a nota depois de criar',
 	'settings.openAfterCreate.desc': 'Com o cursor embaixo do título do resumo.',
+	'settings.covers.heading': 'Capas',
+	'settings.downloadCovers.name': 'Baixar capas',
+	'settings.downloadCovers.desc':
+		'Deixa "Baixar para os anexos" marcado nos formulários. A escolha feita num formulário muda esta opção também, e o próximo formulário começa com a última escolha.',
+	'settings.coversFolder.name': 'Pasta das capas',
+	'settings.coversFolder.desc':
+		'As capas baixadas vão para esta pasta dentro da pasta de anexos (Configurações → Arquivos e links), como <nota>-cover.<ext> (podcasts: <pasta>-cover.<ext>). Imagem de até 1200 px é salva como veio; maior vira JPG (PNG quando tem transparência). Vazio: a própria pasta de anexos.',
+	'settings.coversFolder.hidden': 'Pastas ocultas (que começam com ".") não fazem parte do vault.',
 	'settings.feeds.heading': 'Feeds',
 	'settings.windowDays.name': 'Janela das sugestões',
 	'settings.windowDays.desc': 'Quantos dias um episódio continua sugerido.',

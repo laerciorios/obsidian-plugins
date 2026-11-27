@@ -1,6 +1,6 @@
 {
 	"name": "podcast-catalog",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"private": true,
 	"description": "File podcast episodes as notes, with suggestions and search from the feeds of the podcasts in your vault.",
 	"main": "dist/main.js",
@@ -14,6 +14,7 @@
 	},
 	"dependencies": {
 		"@obsidian-plugins/core-plugins": "workspace:*",
+		"@obsidian-plugins/covers": "workspace:*",
 		"@obsidian-plugins/i18n": "workspace:*"
 	},
 	"devDependencies": {

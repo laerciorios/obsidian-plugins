@@ -3,6 +3,7 @@ import type { App } from 'obsidian';
 import { ABOUT_HEADING, PODCAST_KEYS, PODCAST_KIND, PODCAST_TAG, SITE_LABEL } from '../constants';
 import { t } from '../i18n';
 import type { NewPodcastDraft, Podcast, PodcastCatalogSettings } from '../types';
+import { coverValue } from './covers';
 import { ensureFolder, joinPath, safeFolderName } from './notes';
 import { findPodcastByName, readPodcasts } from './podcasts';
 import { fillTemplateFile } from './templates';
@@ -48,11 +49,21 @@ const FALLBACK_BODY = `${ABOUT_HEADING}\n\n`;
 
 export type PodcastResult = { status: 'created'; podcast: Podcast } | { status: 'existing'; podcast: Podcast };
 
+export interface PodcastNoteOptions {
+	/** Save the channel cover in the covers folder as `<folder slug>-cover.jpg` and link it (see coverValue). */
+	downloadCover?: boolean;
+}
+
 /**
  * `<podcasts folder>/<Name>/index.md` from the podcast template. A podcast
  * with this name (title, alias or folder) is reused instead, with a notice.
  */
-export async function createPodcastNote(app: App, settings: PodcastCatalogSettings, draft: NewPodcastDraft): Promise<PodcastResult> {
+export async function createPodcastNote(
+	app: App,
+	settings: PodcastCatalogSettings,
+	draft: NewPodcastDraft,
+	options: PodcastNoteOptions = {},
+): Promise<PodcastResult> {
 	const name = draft.name.trim();
 	const existing = findPodcastByName(readPodcasts(app, settings.folder), name);
 	if (existing) {
@@ -69,13 +80,14 @@ export async function createPodcastNote(app: App, settings: PodcastCatalogSettin
 	for (let counter = 2; !isFree(folder); counter++) folder = joinPath(settings.folder, `${folderName} ${counter}`);
 	await ensureFolder(app, folder);
 
+	const path = joinPath(folder, 'index.md');
+	const cover = await coverValue(app, settings, draft.cover, path, options.downloadCover === true);
 	const filled = await fillTemplateFile(app, settings.podcastTemplate, 'index');
 	if (!filled) new Notice(t('notice.templateMissing', { template: settings.podcastTemplate }));
-	const values = podcastValuesYaml(draft, name);
+	const values = podcastValuesYaml({ ...draft, cover }, name);
 	if (!filled) values.tags = yaml.list([PODCAST_TAG]);
 	const frontmatter = composeFrontmatter(filled?.keys ?? [], filled?.values ?? {}, values, PODCAST_KEYS);
 	const body = withSiteLine(filled ? filled.body.replace(/^\n+/, '') : FALLBACK_BODY, siteLine(draft.site));
-	const path = joinPath(folder, 'index.md');
 	await app.vault.create(path, frontmatter + body);
 	return {
 		status: 'created',
@@ -89,7 +101,7 @@ export async function createPodcastNote(app: App, settings: PodcastCatalogSettin
 			areas: [],
 			status: draft.status,
 			feedUrl: draft.feedUrl,
-			cover: draft.cover,
+			cover,
 		},
 	};
 }

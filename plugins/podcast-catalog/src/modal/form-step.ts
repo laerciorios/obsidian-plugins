@@ -9,11 +9,13 @@ import type { EpisodeNote, Podcast } from '../types';
 import { coverSource, renderCover } from '../ui/cover';
 import { infoRow, toggleRow } from '../ui/form';
 import { modEnterLabel, renderInstructions } from '../ui/instructions';
+import { rememberDownload } from '../vault/covers';
 import { createEpisodeNote } from '../vault/episode-note';
 import type { EpisodeDraft } from '../vault/episode-note';
 import { lineAfter, openAtLine, reportFailure, takenNames } from '../vault/notes';
 import { createPodcastNote } from '../vault/podcast-note';
 import { readEpisodes } from '../vault/podcasts';
+import { coverFileRow } from './cover-file';
 import { ExtrasBlock } from './extras-block';
 import { FieldSet, checks } from './fields';
 import { NewPodcastBlock } from './new-podcast-block';
@@ -57,6 +59,8 @@ export class FormStep implements Step {
 	private readonly episodeImage: string;
 	private readonly podcastCover: string;
 	private usePodcastCover: boolean;
+	/** Save the covers as files (the episode's, and the new podcast's) instead of links. */
+	private download: boolean;
 	private nameEdited = false;
 	private readonly isTaken: (name: string) => boolean;
 	private duplicate: EpisodeNote | null = null;
@@ -65,6 +69,7 @@ export class FormStep implements Step {
 	private programDropdown: DropdownComponent | null = null;
 	private coverRow: Setting | null = null;
 	private coverUrlRow: Setting | null = null;
+	private coverFileRow: Setting | null = null;
 	private previewEl: HTMLElement | null = null;
 	private duplicateEl: HTMLElement | null = null;
 	private submitButton: ButtonComponent | null = null;
@@ -87,6 +92,7 @@ export class FormStep implements Step {
 		this.podcastCover = this.podcast?.cover ?? newDraft?.cover ?? '';
 		const remembered = this.podcast ? settings.covers[this.podcast.path] : undefined;
 		this.usePodcastCover = this.episodeImage ? remembered === 'podcast' : true;
+		this.download = settings.downloadCovers;
 		this.values = {
 			title: episode?.title ?? '',
 			number: episode?.number === null || episode?.number === undefined ? '' : String(episode.number),
@@ -226,11 +232,23 @@ export class FormStep implements Step {
 			},
 		});
 		this.coverUrlRow = this.fields.add(form, 'cover', { name: t('form.coverUrl.name') }, [checks.url], () => this.updateCover()).setting;
+		const desc = t(this.newPodcast ? 'form.coverFile.descNew' : 'form.coverFile.desc');
+		this.coverFileRow = coverFileRow(form, this.download, desc, (download) => {
+			this.download = download;
+			rememberDownload(this.host.context, download);
+		}).setting;
 		this.updateCover();
+	}
+
+	/** Something to download: the episode art in use, or the cover of the podcast being created. */
+	private hasCoverToSave(): boolean {
+		const episode = !this.usePodcastCover && this.values.cover.trim() !== '';
+		return episode || (this.newPodcast !== null && this.podcastCover.trim() !== '');
 	}
 
 	private updateCover(): void {
 		this.coverUrlRow?.settingEl.toggle(!this.usePodcastCover);
+		this.coverFileRow?.settingEl.toggle(this.hasCoverToSave());
 		const el = this.previewEl;
 		if (!el) return;
 		el.empty();
@@ -316,6 +334,7 @@ export class FormStep implements Step {
 			areas: splitList(this.values.areas),
 			sourceUrl: value('link'),
 			cover: this.usePodcastCover ? '' : value('cover'),
+			downloadCover: this.download,
 			...(this.extras?.values() ?? { chapters: [], description: '' }),
 		};
 	}
@@ -337,7 +356,7 @@ export class FormStep implements Step {
 			let topics = splitList(this.values.topics);
 			if (!podcast && this.newPodcast) {
 				const draft = this.newPodcast.draft();
-				const result = await createPodcastNote(app, settings, draft);
+				const result = await createPodcastNote(app, settings, draft, { downloadCover: this.download });
 				podcast = result.podcast;
 				if (draft.feedUrl) await feeds.persist(draft.feedUrl);
 				if (topics.length === 0) topics = draft.topics;

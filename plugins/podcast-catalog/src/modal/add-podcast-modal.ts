@@ -8,15 +8,18 @@ import { coverSource, renderCover } from '../ui/cover';
 import { infoRow, textRow } from '../ui/form';
 import { modEnterLabel, renderInstructions } from '../ui/instructions';
 import { renderError, renderLoading } from '../ui/states';
+import { rememberDownload } from '../vault/covers';
 import { reportFailure } from '../vault/notes';
 import { createPodcastNote, siteLine } from '../vault/podcast-note';
 import { findPodcastByFeed, readPodcasts } from '../vault/podcasts';
+import { coverFileRow } from './cover-file';
 import { NewPodcastBlock } from './new-podcast-block';
 
 /**
  * "Add podcast": read a feed typed by the user, then create the podcast note
- * (`following`) with the channel's title, cover and site. Its cache is
- * saved, so its episodes are suggested from then on.
+ * (`following`) with the channel's title, cover (a link, or a file in the
+ * covers folder) and site. Its cache is saved, so its episodes are suggested
+ * from then on.
  */
 export class AddPodcastModal extends Modal {
 	private url = '';
@@ -26,9 +29,12 @@ export class AddPodcastModal extends Modal {
 	private inputEl: HTMLInputElement | null = null;
 	private saving = false;
 	private reading = 0;
+	/** Save the channel cover as a file (the last choice made in a form). */
+	private download: boolean;
 
 	constructor(private readonly context: CatalogContext) {
 		super(context.app);
+		this.download = context.settings.downloadCovers;
 		this.scope.register([], 'Enter', (evt) => {
 			if (evt.isComposing || evt.targetNode !== this.inputEl) return true;
 			void this.read();
@@ -117,6 +123,12 @@ export class AddPodcastModal extends Modal {
 			{ status: FOLLOWING_STATUS, cover: channel.image, site: channel.link, feedField: 'fixed' },
 		);
 		this.block.render(body, null);
+		if (channel.image) {
+			coverFileRow(body, this.download, t('form.coverFile.descPodcast'), (download) => {
+				this.download = download;
+				rememberDownload(this.context, download);
+			});
+		}
 		const actions = body.createDiv({ cls: ['modal-button-container', CLS.actions] });
 		new ButtonComponent(actions)
 			.setButtonText(t('addPodcast.create'))
@@ -132,7 +144,7 @@ export class AddPodcastModal extends Modal {
 		this.saving = true;
 		try {
 			const draft = block.draft();
-			const result = await createPodcastNote(app, settings, draft);
+			const result = await createPodcastNote(app, settings, draft, { downloadCover: this.download });
 			await feeds.persist(draft.feedUrl);
 			if (result.status === 'created') new Notice(t('notice.podcastCreated', { name: result.podcast.title }));
 			this.openPath(result.podcast.path);

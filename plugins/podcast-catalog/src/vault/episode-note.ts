@@ -5,6 +5,7 @@ import { chapterLines, withChapters, withDescription } from '../episodes/descrip
 import type { Chapter } from '../episodes/description';
 import { t } from '../i18n';
 import type { Podcast, PodcastCatalogSettings } from '../types';
+import { coverValue } from './covers';
 import { joinPath } from './notes';
 import { fillTemplateFile } from './templates';
 import { composeFrontmatter, yaml } from './yaml';
@@ -26,6 +27,8 @@ export interface EpisodeDraft {
 	sourceUrl: string;
 	/** "" uses the cover of the podcast. */
 	cover: string;
+	/** Save the cover in the covers folder and link it (see coverValue); false writes the link as it is. */
+	downloadCover: boolean;
 	/** Chapters of the feed for `## Trechos`; [] for none. */
 	chapters: Chapter[];
 	/** Feed description for its own section; "" for none. */
@@ -62,14 +65,16 @@ const FALLBACK_BODY = `${SUMMARY_HEADING}\n\n`;
  * Write the note: the template's frontmatter keys in its order with the
  * draft's values (see composeFrontmatter), then its body with the Templates
  * variables filled, the feed chapters under `## Trechos` and the feed
- * description at the end (both escaped). Created once with vault.create:
- * nothing is rewritten.
+ * description at the end (both escaped). The cover is downloaded first when
+ * the draft asks for it. Created once with vault.create: nothing is rewritten.
  * Throws when the file cannot be created.
  */
 export async function createEpisodeNote(app: App, settings: PodcastCatalogSettings, draft: EpisodeDraft): Promise<TFile> {
 	const filled = await fillTemplateFile(app, settings.episodeTemplate, draft.name);
 	if (!filled) new Notice(t('notice.templateMissing', { template: settings.episodeTemplate }));
-	const values = episodeValuesYaml(draft);
+	const path = joinPath(draft.podcast.folder, `${draft.name}.md`);
+	const cover = await coverValue(app, settings, draft.cover, path, draft.downloadCover);
+	const values = episodeValuesYaml({ ...draft, cover });
 	// Tags and mentions come from the template; without one, the defaults.
 	if (!filled) {
 		values.mentions = yaml.list([]);
@@ -78,5 +83,5 @@ export async function createEpisodeNote(app: App, settings: PodcastCatalogSettin
 	const frontmatter = composeFrontmatter(filled?.keys ?? [], filled?.values ?? {}, values, EPISODE_KEYS);
 	const template = filled ? filled.body.replace(/^\n+/, '') : FALLBACK_BODY;
 	const body = withDescription(withChapters(template, chapterLines(draft.chapters)), draft.description);
-	return app.vault.create(joinPath(draft.podcast.folder, `${draft.name}.md`), frontmatter + body);
+	return app.vault.create(path, frontmatter + body);
 }

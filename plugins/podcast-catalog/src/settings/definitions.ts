@@ -1,3 +1,4 @@
+import { DEFAULT_COVERS_SUBFOLDER, hasHiddenPart } from '@obsidian-plugins/covers';
 import { ExtraButtonComponent, moment } from 'obsidian';
 import type { App, SettingDefinitionItem, SettingGroupItem } from 'obsidian';
 import { CLS, DEFAULT_CACHE_MINUTES, DEFAULT_EPISODE_TEMPLATE, DEFAULT_FOLDER, DEFAULT_PODCAST_TEMPLATE, DEFAULT_WINDOW_DAYS, MAX_CACHE_MINUTES, MAX_WINDOW_DAYS, PODCAST_STATUSES } from '../constants';
@@ -89,6 +90,27 @@ export function settingDefinitions(context: DefinitionContext): SettingDefinitio
 					name: t('settings.openAfterCreate.name'),
 					desc: t('settings.openAfterCreate.desc'),
 					control: { type: 'toggle', key: 'openAfterCreate' },
+				},
+			],
+		},
+		{
+			type: 'group',
+			heading: t('settings.covers.heading'),
+			items: [
+				{
+					name: t('settings.downloadCovers.name'),
+					desc: t('settings.downloadCovers.desc'),
+					control: { type: 'toggle', key: 'downloadCovers' },
+				},
+				{
+					name: t('settings.coversFolder.name'),
+					desc: t('settings.coversFolder.desc'),
+					control: {
+						type: 'text',
+						key: 'coversFolder',
+						placeholder: DEFAULT_COVERS_SUBFOLDER,
+						validate: (value: string) => (hasHiddenPart(value) ? t('settings.coversFolder.hidden') : undefined),
+					},
 				},
 			],
 		},

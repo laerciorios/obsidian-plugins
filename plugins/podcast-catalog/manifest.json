@@ -1,7 +1,7 @@
 {
 	"id": "podcast-catalog",
 	"name": "Podcast Catalog",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"minAppVersion": "1.13.0",
 	"description": "File podcast episodes as notes, with suggestions and search from the feeds of the podcasts in your vault.",
 	"author": "Laercio Rios",

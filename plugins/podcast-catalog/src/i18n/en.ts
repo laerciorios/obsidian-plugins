@@ -91,6 +91,15 @@ export const en = {
 	'form.cover.usePodcast': 'Use the cover of the podcast',
 	'form.cover.usePodcastDesc': 'Leaves the cover empty: the gallery shows the podcast cover. Remembered for this podcast.',
 	'form.coverUrl.name': 'Cover link',
+	'form.coverFile.name': 'Save the cover',
+	'form.coverFile.desc':
+		'Keep the image link, or save it in the covers folder (an image over 1200 px is reduced) so the vault works offline. The next form starts with this choice.',
+	'form.coverFile.descNew':
+		'Keep the image links, or save them in the covers folder (an image over 1200 px is reduced) so the vault works offline: the episode art and the cover of the new podcast. The next form starts with this choice.',
+	'form.coverFile.descPodcast':
+		'Keep the link to the channel cover, or save it in the covers folder (an image over 1200 px is reduced) so the vault works offline. The next form starts with this choice.',
+	'form.coverFile.url': 'Keep the link',
+	'form.coverFile.download': 'Download to attachments',
 	'form.extras.heading': 'From the feed description',
 	'form.extras.description': 'Description',
 	'form.extras.chapters': 'Chapters ({count})',
@@ -151,6 +160,7 @@ export const en = {
 	'notice.podcastCreated': 'Podcast created: {name}',
 	'notice.podcastFailed': 'Could not create the podcast. See the console for details.',
 	'notice.podcastExists': '{name} is already in the vault: using it.',
+	'notice.coverFailed': 'Could not download the cover: the note keeps the link.',
 	'notice.templateMissing': 'Template "{template}" not found: the note was created without it.',
 	'notice.noFeeds': 'No followed podcast with an https feed in {folder}.',
 	'notice.refreshing': 'Refreshing feeds: {done} of {total}…',
@@ -166,6 +176,14 @@ export const en = {
 	'settings.podcastTemplate.desc': 'Used for podcasts created by the plugin. A note name in the templates folder, or a vault path.',
 	'settings.openAfterCreate.name': 'Open the note after creating it',
 	'settings.openAfterCreate.desc': 'With the cursor under the summary heading.',
+	'settings.covers.heading': 'Covers',
+	'settings.downloadCovers.name': 'Download covers',
+	'settings.downloadCovers.desc':
+		'Pre-selects "Download to attachments" in the forms. The choice made in a form changes this setting too, so the next form starts with the last choice.',
+	'settings.coversFolder.name': 'Covers folder',
+	'settings.coversFolder.desc':
+		'Downloaded covers go to this folder inside the attachments folder (Settings → Files and links), as <note>-cover.<ext> (podcasts: <folder>-cover.<ext>). An image up to 1200 px is saved as it came; a larger one becomes JPG (PNG when it has transparency). Empty: the attachments folder itself.',
+	'settings.coversFolder.hidden': 'Hidden folders (starting with ".") are not part of the vault.',
 	'settings.feeds.heading': 'Feeds',
 	'settings.windowDays.name': 'Suggestions window',
 	'settings.windowDays.desc': 'Days back an episode stays suggested.',

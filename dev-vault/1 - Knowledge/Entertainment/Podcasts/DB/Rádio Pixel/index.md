@@ -9,7 +9,7 @@ areas: []
 status: following
 started:
 source_url: "https://radiopixel.example/feed/podcast"
-cover: "[[capa-provisoria.png]]"
+cover: "[[radio-pixel-cover.png]]"
 tags: [podcast]
 ---
 ## Sobre

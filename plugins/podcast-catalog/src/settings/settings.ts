@@ -1,3 +1,4 @@
+import { DEFAULT_COVERS_SUBFOLDER, cleanFolder, hasHiddenPart } from '@obsidian-plugins/covers';
 import { normalizePath } from 'obsidian';
 import {
 	DEFAULT_CACHE_MINUTES,
@@ -22,6 +23,8 @@ export function defaultSettings(): PodcastCatalogSettings {
 		openAfterCreate: true,
 		dismissed: {},
 		covers: {},
+		downloadCovers: false,
+		coversFolder: DEFAULT_COVERS_SUBFOLDER,
 		extras: {},
 	};
 }
@@ -54,6 +57,12 @@ export function podcastsFolder(value: unknown, fallback: string): string {
 /** A template setting: a name in the Templates folder or a vault path; empty means the default. */
 export function templateSetting(value: unknown, fallback: string, defaultName: string): string {
 	return text(value, fallback) || defaultName;
+}
+
+/** Subfolder of the attachments folder: "/Covers/" → "Covers"; "" is the attachments folder itself. Hidden folders keep the fallback. */
+export function subfolder(value: unknown, fallback: string): string {
+	if (typeof value !== 'string' || hasHiddenPart(value)) return fallback;
+	return cleanFolder(value);
 }
 
 export function windowDays(value: unknown, fallback: number): number {
@@ -99,6 +108,8 @@ export function normalizeSettings(raw: unknown): PodcastCatalogSettings {
 		openAfterCreate: flag(raw.openAfterCreate, defaults.openAfterCreate),
 		dismissed: dismissedFrom(raw.dismissed),
 		covers: coversFrom(raw.covers),
+		downloadCovers: flag(raw.downloadCovers, defaults.downloadCovers),
+		coversFolder: subfolder(raw.coversFolder, defaults.coversFolder),
 		extras: extrasFrom(raw.extras),
 	};
 }

@@ -1,9 +1,21 @@
 import { DEFAULT_EPISODE_TEMPLATE, DEFAULT_PODCAST_TEMPLATE } from '../constants';
 import type { PodcastCatalogSettings } from '../types';
-import { cacheMinutes, flag, podcastsFolder, templateSetting, windowDays } from './settings';
+import { cacheMinutes, flag, podcastsFolder, subfolder, templateSetting, windowDays } from './settings';
 
-/** Settings edited through declarative controls. `dismissed` and `covers` are kept by the modal. */
-export const CONTROL_KEYS = ['folder', 'episodeTemplate', 'podcastTemplate', 'windowDays', 'cacheMinutes', 'openAfterCreate'] as const;
+/**
+ * Settings edited through declarative controls. `dismissed`, `covers` and
+ * `extras` are kept by the modal; `downloadCovers` by both.
+ */
+export const CONTROL_KEYS = [
+	'folder',
+	'episodeTemplate',
+	'podcastTemplate',
+	'windowDays',
+	'cacheMinutes',
+	'openAfterCreate',
+	'downloadCovers',
+	'coversFolder',
+] as const;
 export type ControlKey = (typeof CONTROL_KEYS)[number];
 
 const CONTROL_KEY_SET: ReadonlySet<string> = new Set<string>(CONTROL_KEYS);
@@ -31,6 +43,12 @@ const WRITERS: { [K in ControlKey]: (settings: PodcastCatalogSettings, value: un
 	},
 	openAfterCreate: (settings, value) => {
 		settings.openAfterCreate = flag(value, settings.openAfterCreate);
+	},
+	downloadCovers: (settings, value) => {
+		settings.downloadCovers = flag(value, settings.downloadCovers);
+	},
+	coversFolder: (settings, value) => {
+		settings.coversFolder = subfolder(value, settings.coversFolder);
 	},
 };
 

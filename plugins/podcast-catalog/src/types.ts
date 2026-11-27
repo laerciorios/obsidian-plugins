@@ -167,6 +167,10 @@ export interface PodcastCatalogSettings {
 	dismissed: Record<string, number>;
 	/** Cover choice remembered per podcast note path. */
 	covers: Record<string, CoverChoice>;
+	/** Covers saved as files instead of links: the last choice made in a form. */
+	downloadCovers: boolean;
+	/** Downloaded covers go to this folder inside the attachments folder ("" for that folder itself). */
+	coversFolder: string;
 	/** Description and chapters choices remembered per podcast note path. */
 	extras: Record<string, ExtrasChoice>;
 }
