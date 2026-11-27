@@ -13,7 +13,8 @@ const SIZE_NOTICE_MS = 10_000;
  * New files after the vault has loaded: warns about large attachments, and
  * moves the ones that appear outside the attachments folder (dropped on the
  * file explorer, copied in by Finder or sync, created by plugins that skip
- * the attachment API).
+ * the attachment API), and images named like covers (`*-cover.jpg`) that
+ * appear outside the covers folder.
  */
 export class CreateWatcher {
 	private readonly pending = new Set<string>();
@@ -37,7 +38,7 @@ export class CreateWatcher {
 		const { rules, settings } = this.host;
 		if (!rules.isAttachment(file) || rules.isIgnored(file.path)) return;
 		this.warnSize(file);
-		if (!settings.organize || !rules.isLoose(file)) return;
+		if (!settings.organize || !rules.isOutOfPlace(file)) return;
 		this.pending.add(file.path);
 		this.flush();
 	}
@@ -58,7 +59,7 @@ export class CreateWatcher {
 		for (const path of paths) {
 			// Moved, renamed or deleted in the meantime.
 			const file = app.vault.getFileByPath(path);
-			if (!rules.isLoose(file)) continue;
+			if (!rules.isOutOfPlace(file)) continue;
 			const target = planner.planExisting(file, batch);
 			try {
 				await moveFile(app, file, target.path);
@@ -69,6 +70,6 @@ export class CreateWatcher {
 		}
 		const [first] = moved;
 		if (moved.length === 1 && first) new Notice(t('notice.moved.one', { path: first.path }));
-		else if (moved.length > 1) new Notice(t('notice.moved.other', { count: moved.length, folder: this.host.settings.folder }));
+		else if (moved.length > 1) new Notice(t('notice.moved.other', { count: moved.length }));
 	}
 }

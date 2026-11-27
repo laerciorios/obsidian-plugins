@@ -16,7 +16,9 @@ const yieldToUi = (): Promise<void> => new Promise((resolve) => window.setTimeou
 
 /**
  * "Collect loose attachments": every attachment outside the attachments
- * folder, listed with its destination, moved only after confirmation.
+ * folder, and every image named like a cover outside the covers folder,
+ * listed with its destination, moved only after confirmation. Nothing is
+ * taken out of the covers folder.
  */
 export class CollectLoose {
 	private running = false;
@@ -40,7 +42,7 @@ export class CollectLoose {
 		const { app, rules, planner, settings } = this.host;
 		const loose = rules
 			.attachments()
-			.filter((file) => !rules.isGuarded(file.path))
+			.filter((file) => rules.isOutOfPlace(file))
 			.sort((a, b) => a.path.localeCompare(b.path));
 		if (loose.length === 0) {
 			new Notice(t('notice.collect.none', { folder: settings.folder }));
@@ -50,10 +52,7 @@ export class CollectLoose {
 		const moves: Move[] = loose.map((file) => ({ file, target: planner.planExisting(file, batch) }));
 		const confirmed = await confirmMoves(app, {
 			title: t('modal.collect.title'),
-			message: t(moves.length === 1 ? 'modal.collect.message.one' : 'modal.collect.message.other', {
-				count: moves.length,
-				folder: settings.folder,
-			}),
+			message: t(moves.length === 1 ? 'modal.collect.message.one' : 'modal.collect.message.other', { count: moves.length }),
 			items: moves.map(({ file, target }) => ({ from: file.path, to: target.path })),
 			confirm: t('modal.collect.confirm'),
 		});
@@ -69,7 +68,7 @@ export class CollectLoose {
 		for (const [index, { file, target }] of moves.entries()) {
 			try {
 				// Deleted or already moved since the list was shown.
-				if (rules.isLoose(file) && app.vault.getFileByPath(file.path) === file) {
+				if (rules.isOutOfPlace(file) && app.vault.getFileByPath(file.path) === file) {
 					// Taken since the plan (a file created meanwhile): plan again.
 					const path = app.vault.getAbstractFileByPath(target.path) ? planner.planExisting(file).path : target.path;
 					await moveFile(app, file, path);

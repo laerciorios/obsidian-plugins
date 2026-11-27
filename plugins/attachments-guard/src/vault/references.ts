@@ -1,3 +1,4 @@
+import { coverValues, resolveCoverValue } from '@obsidian-plugins/covers';
 import { getLinkpath } from 'obsidian';
 import type { App, TFile } from 'obsidian';
 
@@ -24,6 +25,18 @@ export function coverTarget(app: App, note: TFile, property: string): TFile | nu
 	const link = links.find((item) => item.key === property || item.key.startsWith(`${property}.`));
 	if (!link) return null;
 	return app.metadataCache.getFirstLinkpathDest(getLinkpath(link.link), note.path);
+}
+
+/**
+ * Notes whose cover property points to `file`, as a link, a plain name or a
+ * path (plain text is not in the resolved links).
+ */
+export function coverReferrers(app: App, file: TFile, property: string): TFile[] {
+	if (!property) return [];
+	return app.vault.getMarkdownFiles().filter((note) => {
+		const value = app.metadataCache.getFileCache(note)?.frontmatter?.[property] as unknown;
+		return coverValues(value).some((item) => resolveCoverValue(app, item, note.path)?.path === file.path);
+	});
 }
 
 /** The note whose cover is `file`, when no other file links to it. */

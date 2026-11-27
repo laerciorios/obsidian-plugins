@@ -1,6 +1,14 @@
 export const SAVE_DEBOUNCE_MS = 400;
 /** Files that appear outside the attachments folder are moved this long after the last one (a folder copy arrives file by file). */
 export const CREATE_BATCH_MS = 2000;
+/**
+ * Cover names are checked only after the metadata cache has been quiet this
+ * long: a sequence of edits (seasons pointed one by one to a shared poster)
+ * is seen as a whole, never one note at a time.
+ */
+export const COVER_SETTLE_MS = 3000;
+/** Covers downloaded at the same time by "Download external covers" (and size checks). */
+export const DOWNLOAD_CONCURRENCY = 4;
 /** Bulk moves: update the progress notice and yield to the UI every this many files. */
 export const BULK_BATCH = 10;
 /** A path handed out by the path hook stays reserved this long, until the caller creates the file. */
@@ -15,12 +23,11 @@ export const NOTE_EXTENSIONS: ReadonlySet<string> = new Set(['md', 'canvas', 'ba
 /** Attachments shown as thumbnails in the orphan list. */
 export const IMAGE_EXTENSIONS: ReadonlySet<string> = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'avif']);
 
-/** Obsidian's local trash. The vault rule is to keep the original path inside it. */
-export const TRASH_FOLDER = '.trash';
-
 export const DEFAULT_FOLDER = 'Attachments';
 export const DEFAULT_PATTERN = '{note}-{n}';
 export const DEFAULT_COVER_PROPERTY = 'cover';
+/** Downloaded covers live here (`<slug>-cover.jpg`), so the vault works offline. */
+export const DEFAULT_COVERS_FOLDER = 'Attachments/Covers';
 export const DEFAULT_AI_TAG = 'ai-generated';
 export const DEFAULT_AI_FOLDER = 'Attachments/AI Generated';
 export const DEFAULT_MAX_SIZE_MB = 10;

@@ -1,6 +1,7 @@
 import { Plugin, debounce } from 'obsidian';
 import { registerCommands } from './commands';
 import { CollectLoose } from './commands/collect';
+import { DownloadCovers } from './commands/download-covers';
 import { ListOrphans } from './commands/orphans';
 import { SAVE_DEBOUNCE_MS } from './constants';
 import { CoverWatcher } from './guard/cover-watcher';
@@ -20,6 +21,7 @@ export default class AttachmentsGuardPlugin extends Plugin {
 	readonly covers = new CoverWatcher(this);
 	readonly collect = new CollectLoose(this);
 	readonly orphans = new ListOrphans(this);
+	readonly downloads = new DownloadCovers(this);
 	private readonly saveSoon = debounce(() => void this.saveData(this.settings), SAVE_DEBOUNCE_MS, true);
 
 	async onload(): Promise<void> {
@@ -46,5 +48,9 @@ export default class AttachmentsGuardPlugin extends Plugin {
 
 	listOrphans(): void {
 		void this.orphans.run();
+	}
+
+	downloadCovers(): void {
+		void this.downloads.run();
 	}
 }

@@ -1,6 +1,7 @@
 import { TFile } from 'obsidian';
 import type { App, TAbstractFile } from 'obsidian';
 import { NOTE_EXTENSIONS } from '../constants';
+import { isCoverFile } from '../naming/names';
 import type { AttachmentsGuardSettings } from '../types';
 
 export interface RulesHost {
@@ -29,15 +30,31 @@ export class Rules {
 		return this.host.settings.ignoredFolders.some((folder) => isInside(path, folder));
 	}
 
-	/** Inside the attachments folder (subfolders included) or the folder of AI-generated notes. */
+	/** Inside the attachments folder (subfolders included), the covers folder or the folder of AI-generated notes. */
 	isGuarded(path: string): boolean {
-		const { folder, aiFolder } = this.host.settings;
-		return isInside(path, folder) || isInside(path, aiFolder);
+		const { folder, aiFolder, coversFolder } = this.host.settings;
+		return isInside(path, folder) || isInside(path, aiFolder) || isInside(path, coversFolder);
+	}
+
+	/** Where covers belong: the covers folder or, without one, anywhere guarded. */
+	isCoverHome(path: string): boolean {
+		const { coversFolder } = this.host.settings;
+		return coversFolder ? isInside(path, coversFolder) : this.isGuarded(path);
 	}
 
 	/** An attachment outside the attachments folder that the plugin may move. */
 	isLoose(file: TAbstractFile | null): file is TFile {
 		return this.isAttachment(file) && !this.isGuarded(file.path) && !this.isIgnored(file.path);
+	}
+
+	/** An image named like a cover (`*-cover.jpg`, `*-cover-2.png`) outside the covers folder. */
+	isMisplacedCover(file: TAbstractFile | null): file is TFile {
+		return this.isAttachment(file) && isCoverFile(file.basename, file.extension) && !this.isCoverHome(file.path) && !this.isIgnored(file.path);
+	}
+
+	/** What the plugin moves: loose attachments and misplaced covers. Nothing inside the covers folder is ever out of place. */
+	isOutOfPlace(file: TAbstractFile | null): file is TFile {
+		return this.isLoose(file) || this.isMisplacedCover(file);
 	}
 
 	/** Every attachment of the vault outside ignored folders. */

@@ -1,3 +1,4 @@
+import { coverValues, resolveCoverValue } from '@obsidian-plugins/covers';
 import { Notice } from 'obsidian';
 import type { App, TFile } from 'obsidian';
 import { NOTE_EXTENSIONS } from '../constants';
@@ -18,17 +19,37 @@ function spellings(file: TFile): string[] {
 }
 
 /**
- * Attachments nothing points to. A file is in use when a note links to it
- * (body, embeds or frontmatter, from the metadata cache) or when its name
- * appears in the text of any note, canvas or base: canvas nodes, plain
- * frontmatter values, `<img src>` and code all count. Being conservative is
- * the point: a false orphan could end up in the trash.
+ * Files the cover property of the notes points to, however it is written:
+ * `[[x.jpg]]`, a plain name (`x.jpg`) or a path (`Attachments/Covers/x.jpg`),
+ * alone or in a list. Resolved like links, from each note.
  */
-export async function findOrphans(app: App, rules: Rules): Promise<TFile[]> {
+export function coverTargets(app: App, property: string): Set<string> {
+	const paths = new Set<string>();
+	if (!property) return paths;
+	for (const note of app.vault.getMarkdownFiles()) {
+		const value = app.metadataCache.getFileCache(note)?.frontmatter?.[property] as unknown;
+		for (const item of coverValues(value)) {
+			const file = resolveCoverValue(app, item, note.path);
+			if (file) paths.add(file.path);
+		}
+	}
+	return paths;
+}
+
+/**
+ * Attachments nothing points to. A file is in use when a note links to it
+ * (body, embeds or frontmatter, from the metadata cache), when a note's cover
+ * property names it (linked or not), or when its name appears in the text of
+ * any note, canvas or base: canvas nodes, plain frontmatter values,
+ * `<img src>` and code all count. Being conservative is the point: a false
+ * orphan could end up in the trash.
+ */
+export async function findOrphans(app: App, rules: Rules, coverProperty: string): Promise<TFile[]> {
 	const candidates = new Map(rules.attachments().map((file) => [file.path, file]));
 	for (const targets of Object.values(app.metadataCache.resolvedLinks)) {
 		for (const path of Object.keys(targets)) candidates.delete(path);
 	}
+	for (const path of coverTargets(app, coverProperty)) candidates.delete(path);
 	const sources = app.vault.getFiles().filter((file) => NOTE_EXTENSIONS.has(file.extension.toLowerCase()));
 	for (const [index, source] of sources.entries()) {
 		if (candidates.size === 0) break;
@@ -61,11 +82,11 @@ export class ListOrphans {
 	}
 
 	private async execute(): Promise<void> {
-		const { app, rules } = this.host;
+		const { app, rules, settings } = this.host;
 		const notice = new Notice(t('notice.orphans.scanning'), 0);
 		let orphans: TFile[];
 		try {
-			orphans = await findOrphans(app, rules);
+			orphans = await findOrphans(app, rules, settings.coverProperty);
 		} finally {
 			notice.hide();
 		}

@@ -4,13 +4,14 @@ import type { Messages } from '@obsidian-plugins/i18n';
 export const en = {
 	'command.collect': 'Collect loose attachments',
 	'command.orphans': 'List orphan attachments',
+	'command.download': 'Download external covers',
 
 	// {value} is a formatted number.
 	'size.kb': '{value} KB',
 	'size.mb': '{value} MB',
 
 	'notice.moved.one': 'Attachments Guard: moved to {path}.',
-	'notice.moved.other': 'Attachments Guard: moved {count} new attachments to {folder}.',
+	'notice.moved.other': 'Attachments Guard: moved {count} new attachments into place.',
 	'notice.cover': 'Attachments Guard: cover renamed to {name}.',
 	'notice.size': 'Attachments Guard: {name} is {size} (limit: {limit}).',
 	'notice.failed': '{count} could not be moved (details in the developer console).',
@@ -24,12 +25,21 @@ export const en = {
 	'notice.orphans.none': 'No orphan attachments.',
 	'notice.orphans.done.one': 'Moved 1 attachment to .trash.',
 	'notice.orphans.done.other': 'Moved {count} attachments to .trash.',
+	'notice.download.running': 'Already downloading covers.',
+	'notice.download.noProperty': 'Set the cover property in the settings first.',
+	'notice.download.none': 'No cover is an external link: nothing to download.',
+	'notice.download.checking': 'Checking the size of the images… ({count})',
+	'notice.download.progress': 'Downloading covers… {done}/{total}',
+	'notice.download.done': 'Covers: {notes} notes updated, {files} new files ({size}).',
+	'notice.download.failed': 'Not downloaded: {count}; those notes keep the link (details in the developer console).',
 
 	'modal.cancel': 'Cancel',
 	'modal.more': '…and {count} more.',
 	'modal.collect.title': 'Collect loose attachments',
-	'modal.collect.message.one': '1 attachment outside {folder} will be moved there. Links in notes are updated.',
-	'modal.collect.message.other': '{count} attachments outside {folder} will be moved there. Links in notes are updated.',
+	'modal.collect.message.one':
+		'1 attachment is out of place: loose files go to the attachments folder, covers to the covers folder. Links in notes are updated.',
+	'modal.collect.message.other':
+		'{count} attachments are out of place: loose files go to the attachments folder, covers to the covers folder. Links in notes are updated.',
 	'modal.collect.confirm': 'Move',
 	'modal.orphans.title': 'Orphan attachments',
 	'modal.orphans.message.one':
@@ -40,11 +50,20 @@ export const en = {
 	'modal.orphans.none': 'Select none',
 	'modal.orphans.select': 'Select {name}',
 	'modal.orphans.confirm': 'Move {count} to .trash',
+	'modal.download.title': 'Download external covers',
+	'modal.download.message':
+		'Notes with the cover as a link: {notes}. Images to download: {files}. Seasons with the same link share the series poster, <series>-cover, reused when it already exists. An image up to 1200 px is saved as it came; a larger one becomes JPG (PNG when it has transparency). Files go to {folder}, and an identical cover already there is reused.',
+	'modal.download.reused': 'already in the vault',
+	// {size} is a formatted size ("12.3 MB").
+	'modal.download.size': 'To download: {size}.',
+	'modal.download.sizePartial': 'To download: {size}, plus {count} of unknown size.',
+	'modal.download.sizeUnknown': 'The servers do not tell the size.',
+	'modal.download.confirm': 'Download',
 
 	'settings.new.heading': 'New attachments',
 	'settings.organize.name': 'Organize automatically',
 	'settings.organize.desc':
-		'Pasted, dropped and recorded files, and files that appear outside the attachments folder, go to it with the naming rule; covers get the cover name. When off, the "Default location for new attachments" of Obsidian applies.',
+		'Pasted, dropped and recorded files, and files that appear outside the attachments folder, go to it with the naming rule; covers get the cover name and go to the covers folder. When off, the "Default location for new attachments" of Obsidian applies.',
 	'settings.folder.name': 'Attachments folder',
 	'settings.folder.desc': 'Every attachment goes here. Its subfolders count as inside.',
 	'settings.pattern.name': 'Name for generic files',
@@ -61,7 +80,10 @@ export const en = {
 	'settings.cover.heading': 'Covers',
 	'settings.coverProperty.name': 'Cover property',
 	'settings.coverProperty.desc':
-		'When this property links to an attachment ("[[image.png]]") that no other note uses, the attachment is renamed to <note>-cover. Empty turns it off.',
+		'When this property links to an attachment ("[[image.png]]") that no other note uses, the attachment is renamed to <note>-cover and goes to the covers folder. Empty turns it off.',
+	'settings.coversFolder.name': 'Covers folder',
+	'settings.coversFolder.desc':
+		'Covers live here, so the vault works offline. Nothing is ever moved out of it, and images named like a cover (*-cover.jpg) that appear elsewhere are moved in. Empty keeps covers in the attachments folder.',
 	'settings.ai.heading': 'AI-generated notes',
 	'settings.aiTag.name': 'Tag',
 	'settings.aiTag.desc': 'Notes with this tag, in the properties or in the text, keep their attachments in a separate folder.',
@@ -73,9 +95,12 @@ export const en = {
 		'One per line. Attachments in them are never moved or listed, and notes in them use the attachment location of Obsidian.',
 	'settings.tools.heading': 'Tools',
 	'settings.collect.name': 'Collect loose attachments',
-	'settings.collect.desc': 'Move every attachment outside the attachments folder into it, after showing the list.',
+	'settings.collect.desc': 'Move every attachment outside the attachments folder into it, and covers outside the covers folder into that one, after showing the list.',
 	'settings.orphans.name': 'List orphan attachments',
-	'settings.orphans.desc': 'Attachments no note, canvas or base points to. The ones you select go to .trash.',
+	'settings.orphans.desc': 'Attachments no note, canvas or base points to (a cover property counts). The ones you select go to .trash.',
+	'settings.download.name': 'Download external covers',
+	'settings.download.desc':
+		'Notes whose cover is a link get the image in the covers folder, with the cover rules (1200 px, shared series poster), after showing how many files and MB.',
 
 	'validation.folder.empty': 'Enter a folder.',
 	'validation.folder.hidden': 'Hidden folders (starting with ".") are not part of the vault.',

@@ -9,6 +9,7 @@ export const key = {
 	genericNames: 'genericNames',
 	maxSizeMb: 'maxSizeMb',
 	coverProperty: 'coverProperty',
+	coversFolder: 'coversFolder',
 	aiTag: 'aiTag',
 	aiFolder: 'aiFolder',
 	ignoredFolders: 'ignoredFolders',
@@ -28,6 +29,8 @@ export function readSetting(settings: AttachmentsGuardSettings, controlKey: stri
 			return settings.maxSizeMb;
 		case key.coverProperty:
 			return settings.coverProperty;
+		case key.coversFolder:
+			return settings.coversFolder;
 		case key.aiTag:
 			return settings.aiTag;
 		case key.aiFolder:
@@ -60,6 +63,9 @@ export function writeSetting(settings: AttachmentsGuardSettings, controlKey: str
 			break;
 		case key.coverProperty:
 			settings.coverProperty = text.trim();
+			break;
+		case key.coversFolder:
+			if (!folderError(text, false)) settings.coversFolder = parseFolder(text);
 			break;
 		case key.aiTag:
 			settings.aiTag = parseTag(text);

@@ -1,7 +1,7 @@
 {
 	"id": "attachments-guard",
 	"name": "Attachments Guard",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"minAppVersion": "1.13.0",
 	"description": "Keep every attachment in one folder with predictable names, collect loose files and find orphans.",
 	"author": "Laercio Rios",

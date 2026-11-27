@@ -7,4 +7,4 @@ cover: ""
 
 Livro fictício. Capa provisória, para mover para a propriedade `cover`:
 
-![[capa-provisoria.png]]
+![[farol-provisorio.png]]

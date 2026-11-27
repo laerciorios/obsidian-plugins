@@ -1,15 +1,30 @@
+import { coverName, isCoverNameFor, seriesSlug, uniqueName } from '@obsidian-plugins/covers';
+import type { Taken } from '@obsidian-plugins/covers';
 import { isGeneric } from './generic';
 import { cleanName, nextCounter, patternPieces } from './pattern';
 import type { PatternValues } from './pattern';
 import { slugify } from './slug';
 
+/** Cover names (`<slug>-cover`, `-cover-2`…) are shared with the plugins that download covers. */
+export { coverName, isCoverFile, isCoverNameFor, uniqueName } from '@obsidian-plugins/covers';
+export type { Taken } from '@obsidian-plugins/covers';
+
+/**
+ * The name a note's cover gets. A name that already fits the note is kept:
+ * its slug (for an `index.md`, the folder's) or, for a season, its series'
+ * (`naruto-shippuden-cover` for `naruto-shippuden-s02`). A season's series
+ * poster under another name (`<x>-cover`, not named after a season, as after
+ * the series was renamed) becomes `<series slug>-cover`; anything else `<slug>-cover`.
+ */
+export function noteCoverName(basename: string, slug: string, extension: string, taken: Taken): string {
+	if (isCoverNameFor(basename, slug)) return uniqueName(basename, extension, taken);
+	const series = seriesSlug(slug);
+	if (series && /.-cover(?:-\d+)?$/i.test(basename) && !/-s\d+-cover(?:-\d+)?$/i.test(basename)) return coverName(series, extension, taken);
+	return coverName(slug, extension, taken);
+}
+
 /** Longest base name produced; long originals are cut. */
 const MAX_LENGTH = 200;
-/** Suffix of cover names: "<slug>-cover.jpg". Data, not UI. */
-export const COVER_SUFFIX = '-cover';
-
-/** Whether "<base name>.<extension>" is already used (the caller compares case-insensitively). */
-export type Taken = (fileName: string) => boolean;
 
 export interface NameRequest {
 	/** Original base name, without extension ("Pasted image 20260930101010"). */
@@ -24,15 +39,6 @@ export interface NameRequest {
 	taken: Taken;
 	/** Base names already in the vault, for the counter. */
 	basenames: Iterable<string>;
-}
-
-/** `base`, or `base-2`, `base-3`… when that name is taken. */
-export function uniqueName(base: string, extension: string, taken: Taken): string {
-	if (!taken(`${base}.${extension}`)) return base;
-	for (let index = 2; ; index++) {
-		const candidate = `${base}-${index}`;
-		if (!taken(`${candidate}.${extension}`)) return candidate;
-	}
 }
 
 /** The pattern name: "{note}-{n}" → "relatorio-trimestral-3". */
@@ -60,16 +66,4 @@ export function attachmentName(request: NameRequest): string {
 		return uniqueName(original, request.extension, request.taken);
 	}
 	return patternName(request);
-}
-
-/** Whether a base name is already the cover name of the note ("<slug>-cover" or "<slug>-cover-2"). */
-export function isCoverName(basename: string, slug: string): boolean {
-	const prefix = `${slug}${COVER_SUFFIX}`.toLowerCase();
-	const name = basename.toLowerCase();
-	return name === prefix || new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-\\d+$`).test(name);
-}
-
-/** "<slug>-cover", or "-cover-2"… when taken. */
-export function coverName(slug: string, extension: string, taken: Taken): string {
-	return uniqueName(`${slug}${COVER_SUFFIX}`, extension, taken);
 }

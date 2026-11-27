@@ -2,7 +2,7 @@ import { getAllTags, moment } from 'obsidian';
 import type { App, TFile } from 'obsidian';
 import { RESERVATION_MS } from '../constants';
 import { genericKeys } from '../naming/generic';
-import { attachmentName, coverName } from '../naming/names';
+import { attachmentName, isCoverFile, noteCoverName } from '../naming/names';
 import type { Taken } from '../naming/names';
 import { basenameOf, noteSlug } from '../naming/slug';
 import type { AttachmentsGuardSettings } from '../types';
@@ -40,9 +40,10 @@ export class Planner {
 
 	constructor(private readonly host: PlannerHost) {}
 
-	/** Attachments of notes tagged as AI-generated go to their own folder. */
-	folderFor(note: TFile | null): string {
-		const { folder, aiFolder } = this.host.settings;
+	/** Covers go to the covers folder; attachments of notes tagged as AI-generated to their own folder. */
+	folderFor(note: TFile | null, cover = false): string {
+		const { folder, aiFolder, coversFolder } = this.host.settings;
+		if (cover && coversFolder) return coversFolder;
 		return aiFolder && this.isAiNote(note) ? aiFolder : folder;
 	}
 
@@ -55,17 +56,21 @@ export class Planner {
 	}
 
 	/**
-	 * Target of an attachment. `batch` collects the names planned in one run
+	 * Target of an attachment. A note's cover is named by noteCoverName (a
+	 * name that fits the note, like a season's `<series>-cover`, is kept); it and
+	 * any file already named like a cover (`x-cover.jpg`) go to the covers
+	 * folder, keeping that name. `batch` collects the names planned in one run
 	 * (a bulk move plans every file before moving any).
 	 */
 	plan(input: PlanInput, batch?: Set<string>): Target {
 		const { settings } = this.host;
-		const folder = this.folderFor(input.note);
-		const { taken, basenames } = this.names(input.self, batch);
 		const slug = input.note ? noteSlug(input.note.path) || null : null;
+		const cover = (input.cover === true && slug !== null) || isCoverFile(input.basename, input.extension);
+		const folder = this.folderFor(input.note, cover);
+		const { taken, basenames } = this.names(input.self, batch);
 		const base =
 			input.cover && slug
-				? coverName(slug, input.extension, taken)
+				? noteCoverName(input.basename, slug, input.extension, taken)
 				: attachmentName({
 						basename: input.basename,
 						extension: input.extension,

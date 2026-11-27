@@ -1,6 +1,6 @@
 import { moment } from 'obsidian';
 import type { Setting, SettingDefinition, SettingDefinitionItem } from 'obsidian';
-import { CLS, DEFAULT_AI_FOLDER, DEFAULT_AI_TAG, DEFAULT_COVER_PROPERTY, DEFAULT_FOLDER, DEFAULT_PATTERN, MAX_SIZE_MB } from '../constants';
+import { CLS, DEFAULT_AI_FOLDER, DEFAULT_AI_TAG, DEFAULT_COVER_PROPERTY, DEFAULT_COVERS_FOLDER, DEFAULT_FOLDER, DEFAULT_PATTERN, MAX_SIZE_MB } from '../constants';
 import { t } from '../i18n';
 import { genericKeys } from '../naming/generic';
 import { attachmentName } from '../naming/names';
@@ -19,6 +19,7 @@ export interface DefinitionContext {
 	previews: Set<() => void>;
 	collect(): void;
 	listOrphans(): void;
+	downloadCovers(): void;
 }
 
 /** "An image pasted in the note "Quarterly report" becomes `Attachments/quarterly-report-1.png`." */
@@ -116,6 +117,16 @@ export function settingDefinitions(context: DefinitionContext): SettingDefinitio
 					desc: t('settings.coverProperty.desc'),
 					control: { type: 'text', key: key.coverProperty, placeholder: DEFAULT_COVER_PROPERTY },
 				},
+				{
+					name: t('settings.coversFolder.name'),
+					desc: t('settings.coversFolder.desc'),
+					control: {
+						type: 'folder',
+						key: key.coversFolder,
+						placeholder: DEFAULT_COVERS_FOLDER,
+						validate: (value) => folderError(value, false),
+					},
+				},
 			],
 		},
 		{
@@ -163,6 +174,11 @@ export function settingDefinitions(context: DefinitionContext): SettingDefinitio
 					name: t('settings.orphans.name'),
 					desc: t('settings.orphans.desc'),
 					action: () => context.listOrphans(),
+				},
+				{
+					name: t('settings.download.name'),
+					desc: t('settings.download.desc'),
+					action: () => context.downloadCovers(),
 				},
 			],
 		},

@@ -12,6 +12,8 @@ export interface AttachmentsGuardSettings {
 	ignoredFolders: string[];
 	/** Frontmatter key of the cover (data, not UI); empty turns cover names off. */
 	coverProperty: string;
+	/** Folder of covers (`*-cover.<image>`), without slashes at the ends; empty keeps them in `folder`. */
+	coversFolder: string;
 	/** Tag of AI-generated notes, without "#". Data, not UI. */
 	aiTag: string;
 	/** Folder for attachments of AI-generated notes; empty keeps them in `folder`. */

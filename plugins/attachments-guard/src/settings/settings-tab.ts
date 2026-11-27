@@ -11,6 +11,7 @@ export interface SettingsHost extends Plugin {
 	settingsChanged(): void;
 	collectLoose(): void;
 	listOrphans(): void;
+	downloadCovers(): void;
 }
 
 /** Declarative settings (Obsidian 1.13+): rendering and search come from the app. */
@@ -35,6 +36,10 @@ export class AttachmentsGuardSettingTab extends PluginSettingTab implements Defi
 
 	listOrphans(): void {
 		this.plugin.listOrphans();
+	}
+
+	downloadCovers(): void {
+		this.plugin.downloadCovers();
 	}
 
 	getSettingDefinitions(): SettingDefinitionItem[] {

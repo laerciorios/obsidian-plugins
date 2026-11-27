@@ -3,6 +3,7 @@ import {
 	DEFAULT_AI_FOLDER,
 	DEFAULT_AI_TAG,
 	DEFAULT_COVER_PROPERTY,
+	DEFAULT_COVERS_FOLDER,
 	DEFAULT_FOLDER,
 	DEFAULT_GENERIC_NAMES,
 	DEFAULT_MAX_SIZE_MB,
@@ -23,6 +24,7 @@ export function defaultSettings(): AttachmentsGuardSettings {
 		genericNames: [...DEFAULT_GENERIC_NAMES],
 		ignoredFolders: [],
 		coverProperty: DEFAULT_COVER_PROPERTY,
+		coversFolder: DEFAULT_COVERS_FOLDER,
 		aiTag: DEFAULT_AI_TAG,
 		aiFolder: DEFAULT_AI_FOLDER,
 		maxSizeMb: DEFAULT_MAX_SIZE_MB,
@@ -86,6 +88,7 @@ export function normalizeSettings(raw: unknown): AttachmentsGuardSettings {
 	const folder = text(raw.folder, defaults.folder);
 	const pattern = text(raw.pattern, defaults.pattern);
 	const aiFolder = text(raw.aiFolder, defaults.aiFolder);
+	const coversFolder = text(raw.coversFolder, defaults.coversFolder);
 	return {
 		version: 1,
 		organize: typeof raw.organize === 'boolean' ? raw.organize : defaults.organize,
@@ -94,6 +97,7 @@ export function normalizeSettings(raw: unknown): AttachmentsGuardSettings {
 		genericNames: parseLines((strings(raw.genericNames) ?? defaults.genericNames).join('\n')),
 		ignoredFolders: parseFolders((strings(raw.ignoredFolders) ?? []).join('\n')),
 		coverProperty: text(raw.coverProperty, defaults.coverProperty).trim(),
+		coversFolder: folderError(coversFolder, false) ? defaults.coversFolder : parseFolder(coversFolder),
 		aiTag: parseTag(text(raw.aiTag, defaults.aiTag)),
 		aiFolder: folderError(aiFolder, false) ? defaults.aiFolder : parseFolder(aiFolder),
 		maxSizeMb: isValidSize(raw.maxSizeMb) ? raw.maxSizeMb : defaults.maxSizeMb,
