@@ -34,6 +34,14 @@ export function normalizePath(path) {
 	return path.replace(/\\/g, '/').replace(/\/+/g, '/').replace(/^\/|\/$/g, '') || '/';
 }
 
+/** Tags of a cache: `#tag` in the text and the `tags` property, with "#". */
+export function getAllTags(cache) {
+	const fromText = (cache?.tags ?? []).map((item) => item.tag);
+	const property = cache?.frontmatter?.tags;
+	const fromProperty = (Array.isArray(property) ? property : property ? [property] : []).map((tag) => `#${String(tag).replace(/^#/, '')}`);
+	return [...fromText, ...fromProperty];
+}
+
 export function getLinkpath(link) {
 	return link.split('#')[0] ?? link;
 }
@@ -46,8 +54,15 @@ export function getFrontMatterInfo() {
 	return { exists: false, frontmatter: '', from: 0, to: 0, contentStart: 0 };
 }
 
-export async function requestUrl() {
-	throw new Error('requestUrl is not available in unit tests');
+/**
+ * No network in unit tests. A test that needs answers sets
+ * `globalThis.__requestUrl` to a function taking the request params and
+ * returning `{ status, json?, text?, headers? }`, and deletes it afterwards.
+ */
+export async function requestUrl(params) {
+	const fake = globalThis.__requestUrl;
+	if (typeof fake !== 'function') throw new Error('requestUrl is not available in unit tests');
+	return { headers: {}, text: '', ...(await fake(params)) };
 }
 
 export function debounce(fn) {
