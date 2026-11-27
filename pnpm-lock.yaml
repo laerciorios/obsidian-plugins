@@ -54,6 +54,8 @@ importers:
 
   packages/core-plugins: {}
 
+  packages/covers: {}
+
   packages/i18n: {}
 
   packages/json-canvas-render:
@@ -64,6 +66,9 @@ importers:
 
   plugins/attachments-guard:
     dependencies:
+      '@obsidian-plugins/covers':
+        specifier: workspace:*
+        version: link:../../packages/covers
       '@obsidian-plugins/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
@@ -131,6 +136,9 @@ importers:
 
   plugins/media-catalog:
     dependencies:
+      '@obsidian-plugins/covers':
+        specifier: workspace:*
+        version: link:../../packages/covers
       '@obsidian-plugins/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
@@ -140,6 +148,9 @@ importers:
       '@obsidian-plugins/core-plugins':
         specifier: workspace:*
         version: link:../../packages/core-plugins
+      '@obsidian-plugins/covers':
+        specifier: workspace:*
+        version: link:../../packages/covers
       '@obsidian-plugins/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n

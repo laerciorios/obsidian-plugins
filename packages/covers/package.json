@@ -1,0 +1,16 @@
+{
+	"name": "@obsidian-plugins/covers",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Downloaded covers as the vault keeps them: <note slug>-cover.<ext> in the covers folder, at most 600 px, JPG (PNG when transparent), old ones moved to .trash.",
+	"type": "module",
+	"main": "src/index.ts",
+	"types": "src/index.ts",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"test": "node ../../scripts/test.mjs"
+	}
+}
