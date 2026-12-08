@@ -1,0 +1,10 @@
+{
+	"id": "bases-chart",
+	"name": "Bases Chart",
+	"version": "0.1.0",
+	"minAppVersion": "1.13.0",
+	"description": "Chart view for Bases: counts or sums notes by date, per year or month, as bars or a line.",
+	"author": "Laercio Rios",
+	"authorUrl": "https://laerciorios.com",
+	"isDesktopOnly": false
+}

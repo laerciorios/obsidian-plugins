@@ -1,0 +1,58 @@
+filters:
+  and:
+    - file.inFolder("Bases Chart/Livros")
+    - kind == "book"
+properties:
+  note.title:
+    displayName: Título
+  note.finished:
+    displayName: Concluído
+  note.finished_dates:
+    displayName: Leituras anteriores
+  note.pages:
+    displayName: Páginas
+views:
+  - type: bases-chart
+    name: Por ano
+    yAxisTitle: Livros
+  - type: bases-chart
+    name: Barras horizontais
+    chartType: bar-horizontal
+    xAxisTitle: Ano
+    yAxisTitle: Livros
+  - type: bases-chart
+    name: Linha
+    chartType: line
+    color: purple
+    yAxisTitle: Livros
+  - type: bases-chart
+    name: Páginas por ano
+    measure: sum
+    sumProperty: note.pages
+    color: green
+    yAxisTitle: Páginas
+  - type: bases-chart
+    name: Com meta
+    title: Livros por ano
+    xAxisTitle: Ano
+    yAxisTitle: Livros
+    goal: "5"
+  - type: bases-chart
+    name: Por mês
+    period: month
+    year: this.year
+    goal: this.goal
+    yAxisTitle: Livros
+  - type: bases-chart
+    name: Cor personalizada
+    color: custom
+    customColor: "#2e7d6b"
+    yearLabels: short
+  - type: table
+    name: Tabela
+    order:
+      - file.name
+      - title
+      - finished
+      - finished_dates
+      - pages

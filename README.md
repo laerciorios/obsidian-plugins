@@ -23,6 +23,7 @@ Planejamento e specs ficam no vault, em `1 - Knowledge/Projects/Obsidian Plugins
 | [Folder Style](plugins/folder-style) | `folder-style` | em desenvolvimento | Símbolo (emoji, caractere ou ícone Lucide) e cor com transparência nas pastas do explorador de arquivos, por CSS gerado, sem renomear a pasta. |
 | [Graph Kit](plugins/graph-kit) | `graph-kit` | em desenvolvimento | Personaliza o graph nativo (global e local) com funcionalidades independentes e regras por nota: rótulos por propriedade (como o `title` das notas `index.md`), tipos de link, imagens, presets, forma, opacidade, ícones e tamanho. |
 | [Podcast Catalog](plugins/podcast-catalog) | `podcast-catalog` | em desenvolvimento | Cadastra episódios de podcast como notas a partir dos feeds dos podcasts do vault: sugestões dos recentes, busca nos antigos (com páginas mais antigas do feed) e cadastro à mão, criando o podcast quando ele ainda não existe. |
+| [Bases Chart](plugins/bases-chart) | `bases-chart` | em desenvolvimento | Visão Gráfico para o Bases: conta ou soma as notas por data, por ano ou por mês, em barras ou linha, contando releituras pela lista de datas. Atualiza sozinho, com hover dos títulos, linha de meta e padrões nas configurações. |
 <!-- plugins:end -->
 
 ## Estrutura
@@ -44,7 +45,7 @@ Todos os plugins são multi-idioma. A interface segue o idioma do Obsidian (**Se
 ## Pré-requisitos
 
 - Node 22+ e pnpm 11 (`corepack enable` ou `brew install pnpm`)
-- Obsidian 1.13+ (o Bases Board precisa de 1.10.2, pela API de views do Bases; o Shortcuts usa as configurações declarativas do 1.13; o Media Catalog, o Podcast Catalog, o Colored Text, o Comments, o Attachments Guard e o Vault Structure precisam de 1.13.0, também pelas configurações declarativas)
+- Obsidian 1.13+ (o Bases Board precisa de 1.10.2, pela API de views do Bases; o Shortcuts usa as configurações declarativas do 1.13; o Media Catalog, o Podcast Catalog, o Colored Text, o Comments, o Attachments Guard, o Vault Structure e o Bases Chart precisam de 1.13.0, também pelas configurações declarativas)
 
 ## Começando
 

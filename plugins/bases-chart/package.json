@@ -1,0 +1,17 @@
+{
+	"name": "bases-chart",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Chart view for Bases: counts or sums notes by date, per year or month, as bars or a line.",
+	"main": "dist/main.js",
+	"scripts": {
+		"dev": "node ../../scripts/esbuild.mjs",
+		"build": "tsc --noEmit && node ../../scripts/esbuild.mjs --production",
+		"typecheck": "tsc --noEmit",
+		"lint": "eslint src",
+		"test": "node ../../scripts/test.mjs"
+	},
+	"dependencies": {
+		"@obsidian-plugins/i18n": "workspace:*"
+	}
+}

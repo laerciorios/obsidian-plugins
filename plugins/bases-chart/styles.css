@@ -1,0 +1,166 @@
+/*
+ * Bases Chart: only Obsidian CSS variables, so the light and dark themes work.
+ * The series color comes from --bc-color, set by the view (accent, a palette
+ * color or the custom #RRGGBB). The bc- classes are documented in the README.
+ */
+
+.bc-view {
+	position: relative;
+	padding: var(--size-4-2) var(--size-4-3);
+	font-family: var(--font-interface);
+	font-size: var(--font-ui-small);
+	color: var(--text-normal);
+}
+
+.bc-chart {
+	display: block;
+	overflow: visible;
+	user-select: none;
+}
+
+.bc-chart text {
+	font-size: var(--font-ui-small);
+	fill: var(--text-muted);
+}
+
+.bc-chart .bc-title {
+	font-size: var(--font-ui-medium);
+	font-weight: var(--font-semibold);
+	fill: var(--text-normal);
+}
+
+.bc-chart .bc-axis-title {
+	fill: var(--text-muted);
+	font-weight: var(--font-medium, 500);
+}
+
+.bc-chart .bc-value,
+.bc-chart .bc-goal-label {
+	fill: var(--text-normal);
+	paint-order: stroke;
+	stroke: var(--background-primary);
+	stroke-width: 3px;
+	stroke-linejoin: round;
+}
+
+.bc-grid {
+	stroke: var(--background-modifier-border);
+	stroke-width: 1;
+}
+
+.bc-axis {
+	stroke: var(--background-modifier-border-hover, var(--background-modifier-border));
+	stroke-width: 1;
+}
+
+.bc-bar {
+	fill: var(--bc-color);
+	transition: opacity 120ms ease;
+}
+
+.bc-line {
+	fill: none;
+	stroke: var(--bc-color);
+	stroke-width: 2;
+	stroke-linejoin: round;
+	stroke-linecap: round;
+}
+
+.bc-point {
+	fill: var(--bc-color);
+	stroke: var(--background-primary);
+	stroke-width: 1.5;
+}
+
+.bc-goal {
+	stroke: var(--text-faint);
+	stroke-width: 1.5;
+	stroke-dasharray: 6 4;
+}
+
+.bc-hit {
+	fill: transparent;
+	cursor: default;
+}
+
+.bc-chart:has(.bc-hit:hover) .bc-bar:not(.is-active) {
+	opacity: 0.55;
+}
+
+.bc-point.is-active {
+	r: 5;
+}
+
+.bc-chart .bc-value.is-active {
+	font-weight: var(--font-bold);
+}
+
+.bc-hints {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-2-1);
+	margin-bottom: var(--size-4-2);
+}
+
+.bc-hint {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.bc-message,
+.bc-empty {
+	padding: var(--size-4-6) var(--size-4-2);
+	text-align: center;
+	color: var(--text-muted);
+}
+
+.bc-footer {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-3);
+	margin-top: var(--size-4-1);
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
+}
+
+.bc-footer-item {
+	cursor: default;
+	border-bottom: 1px dotted var(--text-faint);
+}
+
+.bc-tooltip {
+	position: absolute;
+	z-index: var(--layer-tooltip);
+	max-width: min(320px, 90%);
+	padding: var(--size-4-2) var(--size-4-3);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	background: var(--background-primary);
+	box-shadow: var(--shadow-s);
+	pointer-events: none;
+	font-size: var(--font-ui-small);
+	color: var(--text-normal);
+}
+
+.bc-tooltip-title {
+	font-weight: var(--font-semibold);
+}
+
+.bc-tooltip-total {
+	color: var(--text-muted);
+}
+
+.bc-tooltip-list {
+	margin: var(--size-4-1) 0 0;
+	padding-left: var(--size-4-4);
+}
+
+.bc-tooltip-list li {
+	overflow-wrap: anywhere;
+}
+
+.bc-tooltip-more {
+	list-style: none;
+	margin-left: calc(-1 * var(--size-4-4));
+	color: var(--text-muted);
+}

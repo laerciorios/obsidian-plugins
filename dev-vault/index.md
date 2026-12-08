@@ -21,6 +21,7 @@ Este é o vault de desenvolvimento do monorepo `obsidian-plugins`. Ele existe pa
 - Casos de teste do Vault Structure: [[Vault Structure/index|Vault Structure]], com a área fictícia `1 - Knowledge/Gardening/` cheia de nomes fora das regras
 - Casos de teste do Folder Style: [[Folder Style/index|Folder Style]], com uma árvore fictícia de pastas (aspas, acentos, o mesmo nome em níveis diferentes)
 - Casos de teste do Graph Kit: [[Graph Kit/index|Graph Kit]], projetos `index.md` com `title`, pessoas com e sem `aliases` e um `title` em link, para os rótulos do graph
+- Casos de teste do Bases Chart: [[Bases Chart/index|Bases Chart]], com livros fictícios (releituras, viradas de ano, datas inválidas), a base `livros.base` com uma view de cada tipo e notas que embutem as views
 - Catálogo fictício de filmes, séries, jogos e livros: `1 - Knowledge/Entertainment/DB/`. Casos de teste do [[1 - Knowledge/Entertainment/index|Media Catalog]]
 - Templates: `_Templates/` (card, pessoa, projeto, daily e media)
 - `.obsidian/plugins/` é gerada pelos scripts de build e fica fora do git.
